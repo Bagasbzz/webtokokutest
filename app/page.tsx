@@ -7,10 +7,13 @@ import {
   CreditCard,
   ExternalLink,
   Globe2,
+  Lock,
   MessageCircle,
   Package,
   Palette,
+  Play,
   ShoppingBag,
+  Store,
 } from 'lucide-react'
 import { blogPosts } from '@/lib/blog'
 import { WebtokokuLogo } from '@/components/brand/WebtokokuLogo'
@@ -193,21 +196,21 @@ function Navbar() {
   return (
     <header className={styles.navWrap}>
       <nav className={styles.nav}>
-        <Link href="/" className={styles.brand} aria-label="webtokoku">
-          <WebtokokuLogo className={styles.logoInline} />
+        <Link href="/" className={styles.wordmark} aria-label="webtokoku">
+          webtokoku<span>.</span>
         </Link>
         <div className={styles.navLinks}>
           <a href="#fitur">Fitur</a>
-          <a href="#template">Template</a>
-          <a href="#cara-kerja">Cara kerja</a>
-          <Link href="/blog">Blog</Link>
+          <a href="#harga">Harga</a>
+          <a href="#template">Contoh Toko</a>
+          <a href="#faq">Bantuan</a>
         </div>
         <div className={styles.navActions}>
           <Link href="/auth/login" className={styles.textLink}>
             Masuk
           </Link>
           <Link href="/auth/register" className={styles.navButton}>
-            Buat Toko - Gratis!
+            Buat Toko Gratis
           </Link>
         </div>
       </nav>
@@ -220,17 +223,25 @@ function HeroSection() {
     <section className={styles.hero}>
       <div className={styles.heroGrid}>
         <div className={styles.heroCopy}>
-          <h1>Buat web tokomu sendiri dalam sekali klik</h1>
+          <h1>
+            Buat web <br />
+            tokomu sendiri <br />
+            dengan <span className={styles.heroHighlight}>mudah</span>
+          </h1>
           <p className={styles.heroLead}>
             Katalog, harga, stok, alamat, dan order WhatsApp dalam satu halaman.
             Seller tinggal isi, pembeli langsung paham.
           </p>
           <div className={styles.heroActions}>
-            <Link href="/auth/register" className={styles.primaryButton}>
-              Buat Toko - Gratis! <ArrowRight size={18} />
+            <Link href="/auth/register" className={styles.heroPrimary}>
+              <Store size={22} aria-hidden="true" />
+              Buat Toko Gratis
+              <ArrowRight size={20} aria-hidden="true" />
             </Link>
-            <Link href="/demo/fashion.html" className={styles.secondaryButton}>
-              Lihat demo <ExternalLink size={16} />
+            <Link href="/demo/kosmetik.html" className={styles.heroSecondary} target="_blank">
+              <Play size={20} aria-hidden="true" />
+              Lihat Demo
+              <ExternalLink size={19} aria-hidden="true" />
             </Link>
           </div>
         </div>
@@ -238,23 +249,18 @@ function HeroSection() {
         <div className={styles.heroVisual} aria-label="Preview website toko">
           <div className={styles.browserMock}>
             <div className={styles.browserBar}>
-              <span aria-hidden="true"><i /><i /><i /></span>
-              <strong>luna.webtokoku.id</strong>
+              <Lock size={14} aria-hidden="true" />
+              <span>luna.webtokoku.com</span>
             </div>
             <div className={styles.desktopShot}>
               <img src="/template-previews/luxe-desktop.jpg" alt="Preview website toko desktop" />
             </div>
           </div>
           <div className={styles.mobileMock}>
-            <div className={styles.mobileSpeaker} aria-hidden="true" />
+            <div className={styles.mobileNotch} aria-hidden="true" />
             <div className={styles.mobileShot}>
               <img src="/template-previews/luxe-mobile.jpg" alt="Preview website toko mobile" />
             </div>
-          </div>
-          <div className={styles.previewFeatures} aria-label="Fitur preview">
-            <span>Katalog produk</span>
-            <span>Siap di mobile</span>
-            <span>Order langsung</span>
           </div>
         </div>
       </div>
@@ -520,7 +526,7 @@ function FAQSection() {
   ]
 
   return (
-    <section className={styles.section}>
+    <section id="faq" className={styles.section}>
       <SectionHeader
         label="FAQ"
         title="Pertanyaan sebelum mulai."
