@@ -1,4 +1,4 @@
-const DEFAULT_PRIMARY_DOMAIN = 'webtokoku.id'
+const DEFAULT_PRIMARY_DOMAIN = 'webtokoku.com'
 const VERCEL_PREVIEW_SUFFIX = '.vercel.app'
 
 const RESERVED_SUBDOMAINS = new Set([
