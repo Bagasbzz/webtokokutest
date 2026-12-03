@@ -366,10 +366,10 @@ NEXT_PUBLIC_SITE_URL=...              # Public
 
 ### Production Domain and SEO
 
-- Domain platform canonical: `https://www.webtokoku.id`.
-- Vercel saat ini mengarahkan apex `webtokoku.id` ke `www.webtokoku.id`, jadi middleware tidak boleh mengarahkan `www.webtokoku.id` balik ke apex. Jika dua arah ini aktif bersamaan, browser akan menampilkan `ERR_TOO_MANY_REDIRECTS`.
-- Domain tenant memakai wildcard `*.webtokoku.id`, contoh `rina.webtokoku.id`. Middleware membaca host, mengambil subdomain sebagai slug, lalu rewrite internal ke `/${slug}`.
-- Domain lama `webtokoku.vercel.app/{slug}` diarahkan ke `https://{slug}.webtokoku.id`.
+- Domain platform canonical: `https://www.webtokoku.com`.
+- Vercel saat ini mengarahkan apex `webtokoku.com` ke `www.webtokoku.com`, jadi middleware tidak boleh mengarahkan `www.webtokoku.com` balik ke apex. Jika dua arah ini aktif bersamaan, browser akan menampilkan `ERR_TOO_MANY_REDIRECTS`.
+- Domain tenant memakai wildcard `*.webtokoku.com`, contoh `rina.webtokoku.com`. Middleware membaca host, mengambil subdomain sebagai slug, lalu rewrite internal ke `/${slug}`.
+- Domain lama `webtokoku.vercel.app/{slug}` diarahkan ke `https://{slug}.webtokoku.com`.
 - Custom domain seller disiapkan dengan kolom `stores.custom_domain` dan route internal `/custom-domain/[domain]`.
 - Google Search Console domain property harus diverifikasi lewat DNS TXT di Vercel DNS karena nameserver domain sudah pindah ke Vercel. Value saat ini: `google-site-verification=r-RpP1KKnonQkR864pV2qxT-6ZAEBKLhLWcdCU5wH2M`.
 - Meta tag Google verification juga dipasang di `app/layout.tsx` untuk mendukung URL-prefix verification.
@@ -380,7 +380,7 @@ NEXT_PUBLIC_SITE_URL=...              # Public
 - **Framework Preset:** Next.js (⚠️ BUKAN "Other" — pernah menyebabkan 404 semua routes)
 - **Build Command:** `next build`
 - **Auto-deploy:** Push ke `main` branch → auto deploy
-- **Domain:** `webtokoku.id` dan `www.webtokoku.id` via Vercel DNS. Wildcard tenant: `*.webtokoku.id`.
+- **Domain:** `webtokoku.com` dan `www.webtokoku.com` via Vercel DNS. Wildcard tenant: `*.webtokoku.com`.
 
 ### next.config.mjs
 ```javascript

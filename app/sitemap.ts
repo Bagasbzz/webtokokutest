@@ -1,7 +1,7 @@
 import type { MetadataRoute } from 'next'
 import { blogPosts } from '@/lib/blog'
 
-const baseUrl = 'https://www.webtokoku.id'
+const baseUrl = 'https://www.webtokoku.com'
 
 export default function sitemap(): MetadataRoute.Sitemap {
   const staticRoutes = ['', '/blog'].map(path => ({

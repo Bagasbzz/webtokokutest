@@ -415,7 +415,7 @@
       </div>
       <h3>Ini adalah toko demo</h3>
       <p>Checkout dan pemesanan tidak bisa diproses di sini.<br><br>Buat toko nyata kamu di <strong>webtokoku</strong> dan terima pesanan asli dari pelanggan!</p>
-      <a href="https://www.webtokoku.id" target="_blank">Buat Toko Gratis</a>
+      <a href="https://www.webtokoku.com" target="_blank">Buat Toko Gratis</a>
       <button class="demo-checkout-back" onclick="this.closest('#demo-checkout-popup').classList.remove('show')">Tutup</button>
     </div>`;
   document.body.appendChild(checkoutPopup);

@@ -4,7 +4,7 @@
 
 ### Admin Dashboard
 **Local URL:** `http://localhost:3000/admin`
-**Production URL:** `https://www.webtokoku.id/admin` atau domain Vercel production yang aktif.
+**Production URL:** `https://www.webtokoku.com/admin` atau domain Vercel production yang aktif.
 
 **Akun yang diminta owner:**
 - **Email:** `bagasphensell@gmail.com`

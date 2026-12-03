@@ -20,7 +20,7 @@ Lihat [`.env.example`](../.env.example). Isi di Vercel → *Settings → Environ
 | `NEXT_PUBLIC_SUPABASE_ANON_KEY` | browser | ya | anon key project penelitian |
 | `NEXT_PUBLIC_TURNSTILE_SITE_KEY` | browser | ya* | dipakai di register |
 | `NEXT_PUBLIC_WEBTOKOKU_ADMIN_WA` | browser | tidak | jika kosong memakai fallback di `lib/plan.ts` |
-| `NEXT_PUBLIC_PRIMARY_DOMAIN` | browser | lihat §2 | default kode: `webtokoku.id` |
+| `NEXT_PUBLIC_PRIMARY_DOMAIN` | browser | lihat §2 | default kode: `webtokoku.com` |
 | `NEXT_PUBLIC_STOREFRONT_DOMAIN` | browser | tidak | fallback dari PRIMARY_DOMAIN |
 | `NEXT_PUBLIC_LEGACY_VERCEL_DOMAIN` | browser | lihat §2 | default kode: `webtokoku.vercel.app` |
 | `SUPABASE_SERVICE_ROLE_KEY` | **server-only** | ya | bypass RLS — jangan pernah diberi prefix `NEXT_PUBLIC_` |

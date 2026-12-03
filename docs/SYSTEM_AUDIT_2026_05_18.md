@@ -33,7 +33,7 @@ Audit ini dibuat setelah masukan user tentang UI yang masih terasa template AI, 
    - URL Google Maps harus memakai field yang sama di onboarding, pengaturan, dan template.
 4. Template editor perlu toggle CTA/section yang konsisten di semua template.
 5. Domain education perlu ditambah setelah publish dan di pengaturan:
-   - domain bawaan `slug.webtokoku.id`
+   - domain bawaan `slug.webtokoku.com`
    - fungsi domain untuk brand dan link toko
    - opsi beli domain di penyedia seperti Hostinger, IDWebHost, Niagahoster, Rumahweb
    - cara menghubungkan CNAME/A record ke webtokoku

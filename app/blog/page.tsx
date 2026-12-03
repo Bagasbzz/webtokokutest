@@ -10,7 +10,7 @@ export const metadata: Metadata = {
   description:
     'Artikel singkat tentang website toko online, katalog produk, domain toko, dan strategi jualan digital untuk UMKM.',
   alternates: {
-    canonical: 'https://www.webtokoku.id/blog',
+    canonical: 'https://www.webtokoku.com/blog',
   },
 }
 

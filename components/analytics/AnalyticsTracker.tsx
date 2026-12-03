@@ -4,7 +4,7 @@ import { useEffect } from 'react'
 import { usePathname } from 'next/navigation'
 
 interface Props {
-  storeId?: string | null // NULL jika landing page utama webtokoku.id
+  storeId?: string | null // NULL jika landing page utama webtokoku.com
 }
 
 export function AnalyticsTracker({ storeId = null }: Props) {

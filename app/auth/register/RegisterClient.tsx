@@ -123,7 +123,7 @@ export default function RegisterClient({ featureFlags }: { featureFlags: Record<
               <Package size={18} />
               <span>Katalog produk</span>
             </div>
-            <strong>nama-toko.webtokoku.id</strong>
+            <strong>nama-toko.webtokoku.com</strong>
             <div>
               <Globe2 size={18} />
               <span>Link siap dibagikan</span>

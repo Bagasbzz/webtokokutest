@@ -3,7 +3,7 @@ import "./globals.css";
 import "../src/styles/designTokens.css";
 
 export const metadata: Metadata = {
-  metadataBase: new URL("https://www.webtokoku.id"),
+  metadataBase: new URL("https://www.webtokoku.com"),
   title: {
     default: "webtokoku - Website Toko Online untuk UMKM",
     template: "%s | webtokoku",
@@ -20,7 +20,7 @@ export const metadata: Metadata = {
   creator: "webtokoku",
   publisher: "webtokoku",
   alternates: {
-    canonical: "https://www.webtokoku.id",
+    canonical: "https://www.webtokoku.com",
   },
   icons: {
     icon: [
@@ -36,7 +36,7 @@ export const metadata: Metadata = {
   openGraph: {
     type: "website",
     locale: "id_ID",
-    url: "https://www.webtokoku.id",
+    url: "https://www.webtokoku.com",
     siteName: "webtokoku",
     title: "webtokoku - Website Toko Online untuk UMKM",
     description: "Buat website toko online yang rapi untuk katalog produk, branding, dan order WhatsApp.",

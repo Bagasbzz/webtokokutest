@@ -7,9 +7,9 @@ Dokumen ini adalah acuan kerja utama mulai sekarang. Beberapa dokumen lama menye
 Project belum siap production.
 
 Update UI recovery:
-- Domain production sekarang memakai `webtokoku.id`/`www.webtokoku.id` dengan wildcard tenant `*.webtokoku.id`. Middleware tidak lagi memaksa `www` balik ke apex agar tidak terjadi redirect loop dengan konfigurasi Vercel.
+- Domain production sekarang memakai `webtokoku.com`/`www.webtokoku.com` dengan wildcard tenant `*.webtokoku.com`. Middleware tidak lagi memaksa `www` balik ke apex agar tidak terjadi redirect loop dengan konfigurasi Vercel.
 - Landing page sudah dirombak menjadi lebih sederhana dan premium: hero lebih fokus, CTA lebih jelas, template section dipertahankan, dan mobile spacing/ukuran elemen dibuat adaptif.
-- SEO dasar sudah ditambahkan: metadata global, canonical ke `https://www.webtokoku.id`, Google site verification meta, structured data, `/blog`, `/sitemap.xml`, dan `/robots.txt`.
+- SEO dasar sudah ditambahkan: metadata global, canonical ke `https://www.webtokoku.com`, Google site verification meta, structured data, `/blog`, `/sitemap.xml`, dan `/robots.txt`.
 - SEO tenant ditingkatkan melalui metadata dinamis di storefront: title, description, canonical, Open Graph, dan image dari hero toko jika tersedia.
 - Dashboard seller sudah diganti menjadi command center ringkas dengan CTA utama, checklist kesiapan, ringkasan order, produk aktif, dan empty state.
 - Route editor mockup `/dashboard/edit/[storeSlug]` sudah diarahkan ke `/dashboard/editor` supaya seller masuk ke editor inline yang benar.

@@ -26,13 +26,13 @@ export const metadata: Metadata = {
   description:
     'Buat website toko yang rapi untuk UMKM. Tampilkan katalog, terima pesanan lewat WhatsApp, dan bagikan link toko sendiri.',
   alternates: {
-    canonical: 'https://www.webtokoku.id',
+    canonical: 'https://www.webtokoku.com',
   },
   openGraph: {
     title: 'webtokoku - Website Toko untuk UMKM',
     description:
       'Platform sederhana untuk membuat website toko, katalog produk, dan checkout WhatsApp untuk seller UMKM.',
-    url: 'https://www.webtokoku.id',
+    url: 'https://www.webtokoku.com',
     siteName: 'webtokoku',
     locale: 'id_ID',
     type: 'website',
@@ -141,7 +141,7 @@ export default function LandingPage() {
     name: 'webtokoku',
     applicationCategory: 'BusinessApplication',
     operatingSystem: 'Web',
-      url: 'https://www.webtokoku.id',
+      url: 'https://www.webtokoku.com',
     offers: {
       '@type': 'Offer',
       price: '0',
@@ -154,15 +154,15 @@ export default function LandingPage() {
       '@context': 'https://schema.org',
       '@type': 'Organization',
       name: 'webtokoku',
-      url: 'https://www.webtokoku.id',
+      url: 'https://www.webtokoku.com',
       description: 'webtokoku adalah platform pembuatan website toko untuk seller UMKM Indonesia.',
-      logo: 'https://www.webtokoku.id/favicon.ico',
+      logo: 'https://www.webtokoku.com/favicon.ico',
     },
     {
       '@context': 'https://schema.org',
       '@type': 'WebSite',
       name: 'webtokoku',
-      url: 'https://www.webtokoku.id',
+      url: 'https://www.webtokoku.com',
       description: 'Website toko untuk UMKM dengan katalog produk dan checkout WhatsApp.',
       inLanguage: 'id-ID',
     },
@@ -446,7 +446,7 @@ function PricingSection() {
             <li><CheckCircle2 size={16} /> Maksimal 15 produk aktif</li>
             <li><CheckCircle2 size={16} /> Maksimal 3 kategori produk</li>
             <li><CheckCircle2 size={16} /> Pilihan 5 template toko</li>
-            <li><CheckCircle2 size={16} /> nama-toko.webtokoku.id</li>
+            <li><CheckCircle2 size={16} /> nama-toko.webtokoku.com</li>
             <li><CheckCircle2 size={16} /> Watermark WebTokoku aktif</li>
             <li><CheckCircle2 size={16} /> Template terkunci setelah dipublish</li>
           </ul>

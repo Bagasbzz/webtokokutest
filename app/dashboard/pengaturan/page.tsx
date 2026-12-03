@@ -372,7 +372,7 @@ export default function PengaturanPage() {
             <div className={styles.cardBody}>
               <div className={styles.domainBlock}>
                 <span className={styles.domainLabel}>Domain bawaan</span>
-                <strong>{store?.slug ? getStorefrontDisplayHost(store.slug) : 'nama-toko.webtokoku.id'}</strong>
+                <strong>{store?.slug ? getStorefrontDisplayHost(store.slug) : 'nama-toko.webtokoku.com'}</strong>
                 <p>Link ini langsung aktif setelah toko dibuat. Bisa dipakai untuk bio, katalog, dan chat pelanggan.</p>
               </div>
 
@@ -407,7 +407,7 @@ export default function PengaturanPage() {
             </div>
             <div className={styles.cardBody}>
               <div className={styles.slugDisplay}>
-                <span className={styles.slugValue}>{store?.slug ? getStorefrontDisplayHost(store.slug) : 'webtokoku.id'}</span>
+                <span className={styles.slugValue}>{store?.slug ? getStorefrontDisplayHost(store.slug) : 'webtokoku.com'}</span>
               </div>
               <div className={styles.linkActions}>
                 <button type="button" onClick={handleCopyLink} className={styles.btnSecondary}>

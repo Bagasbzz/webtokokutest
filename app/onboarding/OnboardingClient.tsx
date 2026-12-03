@@ -321,7 +321,7 @@ export default function OnboardingClient({ featureFlags }: { featureFlags: Recor
 
   const generateSlug = (s: string) => s.toLowerCase().trim().replace(/[^a-z0-9\s-]/g, '').replace(/\s+/g, '-').replace(/-+/g, '-').slice(0, 30)
   const formatNoWA = (s: string) => { const d = s.replace(/\D/g, ''); return d.startsWith('0') ? '62' + d.slice(1) : d.startsWith('62') ? d : '62' + d }
-  const storefrontHost = slug ? getStorefrontDisplayHost(slug) : 'nama-toko.webtokoku.id'
+  const storefrontHost = slug ? getStorefrontDisplayHost(slug) : 'nama-toko.webtokoku.com'
 
   useEffect(() => { if (namaToko) setSlug(generateSlug(namaToko)) }, [namaToko])
 

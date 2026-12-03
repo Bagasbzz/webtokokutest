@@ -500,7 +500,7 @@ export default function DemoPage({ params }: { params: { slug: string } }) {
         flexWrap: 'wrap'
       }}>
         <span><i className="fa-solid fa-circle-info" style={{ marginRight: '6px' }}></i> Ini adalah <strong>Halaman Demo Storefront</strong>. Semua transaksi dan produk hanya simulasi visual.</span>
-        <a href="https://www.webtokoku.id" style={{
+        <a href="https://www.webtokoku.com" style={{
           background: '#FFFFFF',
           color: '#D97706',
           padding: '4px 12px',

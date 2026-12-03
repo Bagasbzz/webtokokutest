@@ -162,7 +162,7 @@
 **AI:** Codex
 
 - Menambahkan kartu "Domain dan Hosting" di Pengaturan Toko.
-- Menjelaskan domain bawaan `slug.webtokoku.id`, opsi domain sendiri, dan bahwa hosting toko tetap dikelola webtokoku.
+- Menjelaskan domain bawaan `slug.webtokoku.com`, opsi domain sendiri, dan bahwa hosting toko tetap dikelola webtokoku.
 - Menambahkan langkah singkat DNS: A record untuk domain utama dan CNAME untuk subdomain.
 - Menambahkan tautan penyedia domain: Hostinger, IDWebHost, Niagahoster, dan Rumahweb.
 

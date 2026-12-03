@@ -78,7 +78,7 @@ export const blogPosts: BlogPost[] = [
       {
         heading: 'Subdomain membuat toko bisa langsung punya alamat',
         body: [
-          'Dengan subdomain seperti nama-toko.webtokoku.id, seller bisa langsung membagikan website toko tanpa membeli domain sendiri terlebih dahulu.',
+          'Dengan subdomain seperti nama-toko.webtokoku.com, seller bisa langsung membagikan website toko tanpa membeli domain sendiri terlebih dahulu.',
           'Format ini rapi untuk tahap awal karena tetap membawa nama toko di bagian depan alamat.',
         ],
       },
