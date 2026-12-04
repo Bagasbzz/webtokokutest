@@ -8,7 +8,7 @@ interface PreviewPageProps {
   searchParams: { storeId?: string }
 }
 
-import { fetchEditorCustomizations } from '@/lib/customizations'
+import { fetchEditorCustomizations, mergeWithDefaults } from '@/lib/customizations'
 
 export default async function PreviewPage({ searchParams }: PreviewPageProps) {
   const storeId = searchParams.storeId
@@ -18,7 +18,8 @@ export default async function PreviewPage({ searchParams }: PreviewPageProps) {
   if (!store) return notFound()
 
   const products = await getStoreProducts(store.id)
-  const savedCustomizations = await fetchEditorCustomizations(store.id)
+  const dbCustomizations = await fetchEditorCustomizations(store.id)
+  const savedCustomizations = mergeWithDefaults(dbCustomizations, store.template || 'butik', store)
 
   return (
     <PreviewClient

@@ -544,6 +544,7 @@ export default function OnboardingClient({ featureFlags }: { featureFlags: Recor
             <div className={styles.formGroup}>
               <label className={styles.label}><Store size={13} />Nama Toko</label>
               <input className={styles.input} placeholder="cth: Butik Hana, Dapur Nusantara" value={namaToko} onChange={e => setNamaToko(e.target.value)} />
+              <p className={styles.hint}>Hindari kata yang berkaitan dengan judi, narkoba, senjata, atau konten dewasa — nama dan deskripsi toko akan diperiksa otomatis sebelum tayang.</p>
             </div>
             <div className={styles.formGroup}>
               <label className={styles.label}><Globe size={13} />URL Toko</label>

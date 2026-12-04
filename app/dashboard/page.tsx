@@ -28,6 +28,29 @@ import {
   Sparkles,
 } from 'lucide-react'
 import { isProPlan } from '@/lib/plan'
+
+const MODERATION_STATUS_LABELS: Record<string, string> = {
+  flagged: 'Ditandai untuk Dicek',
+  pending_review: 'Sedang Ditinjau Admin',
+  suspended: 'Ditangguhkan Sementara',
+  blocked: 'Diblokir',
+}
+
+function moderationHeadline(status: string): string {
+  const label = MODERATION_STATUS_LABELS[status] || 'Perlu Perhatian'
+  return `Toko Anda: ${label}`
+}
+
+function moderationExplanation(store: { moderation_status?: string; moderation_reason?: string | null }, matchedTerms: string[]): string {
+  if (matchedTerms.length > 0) {
+    const examples = matchedTerms.slice(0, 3).join(', ')
+    if (store.moderation_status === 'suspended' || store.moderation_status === 'blocked') {
+      return `Toko Anda ditangguhkan karena ditemukan kata yang tidak memenuhi syarat, seperti: "${examples}". Ubah atau hapus kata tersebut di nama toko, deskripsi, atau produk, lalu ajukan banding di bawah ini.`
+    }
+    return `Toko Anda sedang ditinjau admin karena ditemukan kata yang perlu diperiksa, seperti: "${examples}". Ini bukan berarti toko Anda dianggap melanggar — cukup tunggu hasil pemeriksaan, atau ubah kata tersebut agar proses lebih cepat.`
+  }
+  return store.moderation_reason || 'Toko Anda sedang ditinjau karena ada konten yang perlu diperiksa secara manual oleh admin. Proses ini biasanya tidak lama.'
+}
 import { UpgradeProButton } from '@/components/plan/UpgradeProButton'
 import styles from './page.module.css'
 
@@ -493,16 +516,11 @@ export default function DashboardPage() {
             <AlertCircle size={20} color="#b45309" />
             <div style={{ flex: 1 }}>
               <h2 style={{ margin: 0, fontSize: 16, fontWeight: 800, color: '#92400e' }}>
-                Status moderasi toko: {store.moderation_status}
+                {moderationHeadline(store.moderation_status)}
               </h2>
               <p style={{ margin: '6px 0 0', color: '#78350f', fontSize: 13, lineHeight: 1.5 }}>
-                {store.moderation_reason || 'Toko Anda sedang ditinjau karena ada konten yang perlu diperiksa.'}
+                {moderationExplanation(store, store.moderation_matched_terms || [])}
               </p>
-              {Array.isArray(store.moderation_matched_terms) && store.moderation_matched_terms.length > 0 && (
-                <p style={{ margin: '6px 0 0', color: '#78350f', fontSize: 12 }}>
-                  Kata/frasa yang perlu dicek: {store.moderation_matched_terms.slice(0, 5).join(', ')}.
-                </p>
-              )}
               {store.moderation_admin_note && (
                 <p style={{ margin: '6px 0 0', color: '#78350f', fontSize: 12 }}>
                   Catatan admin: {store.moderation_admin_note}

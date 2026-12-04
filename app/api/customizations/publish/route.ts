@@ -53,7 +53,7 @@ export async function POST(req: NextRequest) {
 
     const { data: ownedStore } = await authClient
       .from('stores')
-      .select('id, template, moderation_status')
+      .select('id, template, moderation_status, moderation_reason, moderation_matched_terms')
       .eq('id', store_id)
       .eq('seller_id', seller.id)
       .single()
@@ -63,8 +63,16 @@ export async function POST(req: NextRequest) {
     }
 
     if (isLockedModerationStatus(ownedStore.moderation_status)) {
+      const matchedTerms: string[] = Array.isArray(ownedStore.moderation_matched_terms)
+        ? ownedStore.moderation_matched_terms
+        : []
+      const detail = matchedTerms.length > 0
+        ? ` Kata yang terdeteksi: "${matchedTerms.slice(0, 3).join(', ')}". Ubah bagian tersebut lalu coba terbitkan lagi, atau ajukan banding dari halaman dashboard.`
+        : ownedStore.moderation_reason
+          ? ` ${ownedStore.moderation_reason}`
+          : ' Silakan ajukan banding dari halaman dashboard jika menurut Anda ini keliru.'
       return NextResponse.json({
-        error: 'Toko sedang dalam peninjauan moderasi dan belum bisa dipublikasikan ulang.',
+        error: `Toko Anda sedang ditinjau admin dan belum bisa dipublikasikan ulang.${detail}`,
       }, { status: 403 })
     }
 

@@ -3,7 +3,7 @@
 import { useEffect, useState } from 'react'
 import { useRouter } from 'next/navigation'
 import { getMyStore } from '@/lib/store'
-import { fetchEditorCustomizations } from '@/lib/customizations'
+import { fetchEditorCustomizations, mergeWithDefaults } from '@/lib/customizations'
 import { TEMPLATE_EDITABLES } from '@/lib/template-editables'
 import { EditorClient } from '@/components/editor/EditorClient'
 import { Loader2 } from 'lucide-react'
@@ -33,8 +33,9 @@ export default function EditorPage() {
         }
 
         const templateId: string = store.template || 'butik'
-        const savedCustomizations = await fetchEditorCustomizations(store.id)
-        
+        const dbCustomizations = await fetchEditorCustomizations(store.id)
+        const savedCustomizations = mergeWithDefaults(dbCustomizations, templateId, store)
+
         setData({
           store,
           templateId,
