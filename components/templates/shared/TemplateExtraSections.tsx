@@ -85,35 +85,30 @@ const DEFAULT_DOC_IMAGES: Record<TemplateTone, string> = {
 function getToneCopy(tone: TemplateTone) {
   const copy = {
     butik: {
-      kicker: 'curated note',
       promoFallback: 'Konsultasi styling gratis untuk pembelian koleksi pilihan.',
       reviewLabel: 'Client words',
       docsLabel: 'Lookbook & dokumentasi',
       locationLabel: 'Private visit',
     },
     dapur: {
-      kicker: 'promo dapur',
       promoFallback: 'Paket hemat untuk keluarga dan pesanan acara. Bisa request menu via WhatsApp.',
       reviewLabel: 'Kata pelanggan',
       docsLabel: 'Galeri masakan',
       locationLabel: 'Lokasi dapur',
     },
     glow: {
-      kicker: 'skin journal',
       promoFallback: 'Bundling routine mingguan untuk bantu pelanggan mulai dari basic skincare.',
       reviewLabel: 'Skin notes',
       docsLabel: 'Dokumentasi produk',
       locationLabel: 'Studio pickup',
     },
     luxe: {
-      kicker: 'limited offer',
       promoFallback: 'Bundle complexion dan lip series dengan bonus konsultasi shade.',
       reviewLabel: 'Beauty notes',
       docsLabel: 'Campaign gallery',
       locationLabel: 'Visit counter',
     },
     herba: {
-      kicker: 'care protocol',
       promoFallback: 'Paket vitamin dan kebutuhan kesehatan keluarga dengan konsultasi admin.',
       reviewLabel: 'Patient feedback',
       docsLabel: 'Info & dokumentasi',
@@ -955,7 +950,7 @@ const extraCss = `
   }
 
   .wtk-extra-glow {
-    background: linear-gradient(180deg, #FAFAFA 0%, #F4FBF8 100%);
+    background: #F7FAF9;
   }
 
   .wtk-extra-glow .wtk-section-head {
@@ -1052,7 +1047,7 @@ const extraCss = `
   }
 
   .wtk-extra-herba .wtk-review-card {
-    border-left: 4px solid color-mix(in srgb, var(--wtk-accent) 70%, white);
+    box-shadow: 0 1px 2px rgba(0, 0, 0, 0.06);
   }
 
   @media (max-width: 960px) {

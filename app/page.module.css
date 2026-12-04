@@ -391,15 +391,6 @@
   align-items: center;
 }
 
-.dashboardPreviewCopy > span {
-  display: inline-flex;
-  margin-bottom: 14px;
-  color: var(--green);
-  font-size: 12px;
-  font-weight: 850;
-  letter-spacing: 0;
-}
-
 .dashboardPreviewCopy h2 {
   margin: 0;
   font-size: clamp(30px, 4vw, 52px);

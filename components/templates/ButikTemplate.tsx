@@ -135,7 +135,7 @@ export function ButikTemplate({ store, products, customizations, previewMode, ca
       <section 
         className="hero"
         style={heroBg ? {
-          backgroundImage: `linear-gradient(to bottom, rgba(10,10,10,0.4), rgba(10,10,10,0.85)), url(${heroBg})`,
+          backgroundImage: `linear-gradient(rgba(10,10,10,0.6), rgba(10,10,10,0.6)), url(${heroBg})`,
           backgroundSize: 'cover',
           backgroundPosition: 'center',
           overflow: 'hidden'
@@ -191,7 +191,7 @@ export function ButikTemplate({ store, products, customizations, previewMode, ca
         accentColor={accentColor}
       />
 
-      <footer style={{ background: `linear-gradient(180deg, rgba(0, 0, 0, 0.8) 0%, rgba(0, 0, 0, 0.95) 100%), ${accentColor}` }}>
+      <footer style={{ background: '#0a0a0a' }}>
           <div className="f-grid">
               <div className="f-col">
                   <div className="logo" style={{ marginBottom: '20px' }}>

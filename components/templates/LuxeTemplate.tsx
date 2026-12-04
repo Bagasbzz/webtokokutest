@@ -136,7 +136,7 @@ export function LuxeTemplate({ store, products, customizations, previewMode, cat
       <section 
         className="hero"
         style={heroBg ? {
-          backgroundImage: `linear-gradient(to bottom, rgba(9,9,11,0.6), rgba(9,9,11,0.95)), url(${heroBg})`,
+          backgroundImage: `linear-gradient(rgba(9,9,11,0.75), rgba(9,9,11,0.75)), url(${heroBg})`,
           backgroundSize: 'cover',
           backgroundPosition: 'center',
         } : undefined}
@@ -228,7 +228,7 @@ export function LuxeTemplate({ store, products, customizations, previewMode, cat
         accentColor={accentColor}
       />
 
-      <footer style={{ background: `linear-gradient(180deg, rgba(0, 0, 0, 0.8) 0%, rgba(0, 0, 0, 0.95) 100%), ${accentColor}` }}>
+      <footer style={{ background: '#0a0a0a' }}>
           <div className="f-grid">
               <div className="f-col">
                   <div className="logo" style={{ marginBottom: '20px' }}>

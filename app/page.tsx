@@ -102,30 +102,30 @@ const features = [
 
 const testimonials = [
   {
-    name: 'Budi Santoso',
+    name: 'Teguh Prasetyo',
     shopName: 'Kopi Tubruk Nusantara',
     category: 'Kuliner',
-    avatarInitials: 'BS',
+    avatarInitials: 'TP',
     avatarBg: '#dcfce7',
     avatarColor: '#166534',
     quote:
       'Dulu repot banget tiap ada pelanggan nanya harga lewat WA harus ketik ulang satu-satu. Sekarang tinggal sebar link webtokoku, mereka bisa lihat menu sendiri dan langsung checkout. Pembayaran juga jadi lebih teratur.',
   },
   {
-    name: 'Siti Rahma',
+    name: 'Nadia Permatasari',
     shopName: 'Glow & Co',
     category: 'Skincare',
-    avatarInitials: 'SR',
+    avatarInitials: 'NP',
     avatarBg: '#ecfdf5',
     avatarColor: '#047857',
     quote:
       'Pelanggan saya suka banget karena tampilannya bersih dan kelihatan profesional. Nggak kelihatan kayak website hasil template murahan. Proses pesannya gampang banget, pembeli tinggal klik trus rinciannya langsung masuk WA saya.',
   },
   {
-    name: 'Andi Wijaya',
+    name: 'Reza Hakim',
     shopName: 'Luxe Apparel',
     category: 'Fashion',
-    avatarInitials: 'AW',
+    avatarInitials: 'RH',
     avatarBg: '#f0fdf4',
     avatarColor: '#15803d',
     quote:
@@ -314,7 +314,6 @@ function DashboardPreviewSection() {
     <section className={styles.dashboardPreview}>
       <div className={styles.dashboardPreviewGrid}>
         <div className={styles.dashboardPreviewCopy}>
-          <span>DASHBOARD TOKO</span>
           <h2>Semua aktivitas toko dalam satu dashboard.</h2>
           <p>
             Pantau pesanan, omzet, produk, dan kunjungan tanpa berpindah aplikasi.

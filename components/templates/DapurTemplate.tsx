@@ -47,8 +47,6 @@ export function DapurTemplate({ store, products, customizations, previewMode, ca
   const waNumber = store.no_wa || '6281234567890';
   const instagramUrl = sanitizeUrl(customizations?.['social.instagram_url'] || '');
   const heroImg = sanitizeUrl(customizations?.['hero.image_url'] || store.hero_image_url) || '/template-previews/dapur-desktop.jpg';
-  const heroFloatImg = sanitizeUrl(customizations?.['hero.float_image_url']) || '/template-previews/dapur-mobile.jpg';
-  const heroSpinText = customizations?.['hero.spin_text'] || 'DIMASAK FRESH SETIAP HARI -';
 
   const menuVisible = customizations?.['menu.visible'] !== 'false';
   const menuTitle = customizations?.['menu.title'] || 'Menu yang tersedia';
@@ -137,7 +135,7 @@ export function DapurTemplate({ store, products, customizations, previewMode, ca
       <section 
         className={`hero ${heroBg ? 'has-bg' : ''}`}
         style={heroBg ? {
-          backgroundImage: `linear-gradient(to bottom, rgba(38,39,37,0.55), rgba(62,39,35,0.85)), url(${heroBg})`,
+          backgroundImage: `linear-gradient(rgba(45,38,36,0.7), rgba(45,38,36,0.7)), url(${heroBg})`,
           backgroundSize: 'cover',
           backgroundPosition: 'center'
         } : undefined}
@@ -154,22 +152,6 @@ export function DapurTemplate({ store, products, customizations, previewMode, ca
           <div className="hero-img-wrap">
             <div className="arch-img" {...getEditableAttr(previewMode, 'hero.image_url')}>
               <img src={heroImg} alt={store.nama_toko} />
-            </div>
-            <div className="float-img" {...getEditableAttr(previewMode, 'hero.float_image_url')}>
-              <img src={heroFloatImg} alt="Mengambang" />
-            </div>
-            <div className="spin-badge" {...getEditableAttr(previewMode, 'hero.spin_text')}>
-              <div className="spin-text">
-                <svg viewBox="0 0 100 100">
-                  <path d="M 50, 50 m -35, 0 a 35,35 0 1,1 70,0 a 35,35 0 1,1 -70,0" id="circle" fill="none" />
-                  <text fontSize="13" fontWeight="800" fill="white" letterSpacing="2">
-                    <textPath href="#circle">
-                      {heroSpinText}
-                    </textPath>
-                  </text>
-                </svg>
-              </div>
-              <i className="fa-solid fa-fire" style={{ fontSize: '28px' }}></i>
             </div>
           </div>
         </div>
@@ -250,7 +232,7 @@ export function DapurTemplate({ store, products, customizations, previewMode, ca
 
 
 
-      <footer style={{ background: `linear-gradient(180deg, rgba(0, 0, 0, 0.8) 0%, rgba(0, 0, 0, 0.95) 100%), ${accentColor}` }}>
+      <footer style={{ background: '#0a0a0a' }}>
         <div className="f-grid">
           <div className="f-top" style={{ gridTemplateColumns: '2fr 1fr 1fr' }}>
             <div className="f-col">

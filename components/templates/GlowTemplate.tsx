@@ -295,8 +295,8 @@ export function GlowTemplate({ store, products, customizations, previewMode, cat
       />
 
       {/* Minimalist Footer */}
-      <footer className="glow-footer" style={{ 
-        background: `linear-gradient(180deg, rgba(0, 0, 0, 0.8) 0%, rgba(0, 0, 0, 0.95) 100%), ${primaryThemeColor}`
+      <footer className="glow-footer" style={{
+        background: '#0a0a0a'
       }}>
         <div className="f-grid">
           <div className="f-col">
