@@ -15,6 +15,7 @@ export type FeatureKey =
   | 'email_verification'
   | 'turnstile_captcha'
   | 'maintenance_mode'
+  | 'ai_chatbot'
 
 const DEFAULT_FLAGS: Record<FeatureKey, boolean> = {
   auto_shipping: false,
@@ -26,6 +27,7 @@ const DEFAULT_FLAGS: Record<FeatureKey, boolean> = {
   email_verification: true,
   turnstile_captcha: true,
   maintenance_mode: false,
+  ai_chatbot: true,
 }
 
 /**

@@ -127,6 +127,63 @@ export default async function SuperAdminPage() {
 
   const rankedStores = Object.values(storeTrafficRank).sort((a, b) => b.totalViews - a.totalViews)
 
+  // -------------------------------------------------------------
+  // CHATBOT AI USAGE COMPILATION (tabel mungkin belum ada kalau migration belum dijalankan)
+  // -------------------------------------------------------------
+  let chatbotStores: Array<{ store_id: string; name: string; slug: string; bot_name: string; conversations: number; messages: number; errors7d: number }> = []
+  let chatbotTablesMissing = false
+
+  try {
+    const sevenDaysAgo = new Date()
+    sevenDaysAgo.setDate(sevenDaysAgo.getDate() - 7)
+
+    const [{ data: settingsRows }, { data: conversationRows }, { data: messageRows }, { data: usageRows }] = await Promise.all([
+      supabase
+        .from('store_chatbot_settings')
+        .select('store_id, bot_name, enabled, stores(nama_toko, slug)')
+        .eq('enabled', true),
+      supabase.from('chatbot_conversations').select('id, store_id'),
+      supabase.from('chatbot_messages').select('id, chatbot_conversations(store_id)'),
+      supabase
+        .from('chatbot_api_usage_logs')
+        .select('store_id, status')
+        .eq('status', 'error')
+        .gte('created_at', sevenDaysAgo.toISOString()),
+    ])
+
+    const conversationsByStore: Record<string, number> = {}
+    ;(conversationRows || []).forEach((c: any) => {
+      if (!c.store_id) return
+      conversationsByStore[c.store_id] = (conversationsByStore[c.store_id] || 0) + 1
+    })
+
+    const messagesByStore: Record<string, number> = {}
+    ;(messageRows || []).forEach((m: any) => {
+      const storeId = m.chatbot_conversations?.store_id
+      if (!storeId) return
+      messagesByStore[storeId] = (messagesByStore[storeId] || 0) + 1
+    })
+
+    const errorsByStore: Record<string, number> = {}
+    ;(usageRows || []).forEach((u: any) => {
+      if (!u.store_id) return
+      errorsByStore[u.store_id] = (errorsByStore[u.store_id] || 0) + 1
+    })
+
+    chatbotStores = (settingsRows || []).map((row: any) => ({
+      store_id: row.store_id,
+      name: row.stores?.nama_toko || 'Toko tidak dikenal',
+      slug: row.stores?.slug || '',
+      bot_name: row.bot_name || 'Asisten Toko',
+      conversations: conversationsByStore[row.store_id] || 0,
+      messages: messagesByStore[row.store_id] || 0,
+      errors7d: errorsByStore[row.store_id] || 0,
+    }))
+  } catch (error) {
+    chatbotTablesMissing = true
+    console.warn('Admin page: Failed to fetch chatbot usage data (migration step41/42 mungkin belum dijalankan):', error)
+  }
+
   return (
     <Admin694Client
       initialData={{
@@ -139,6 +196,8 @@ export default async function SuperAdminPage() {
         globalTraffic,
         rankedStores,
         dailyPlatformTrend,
+        chatbotStores,
+        chatbotTablesMissing,
       }}
     />
   )

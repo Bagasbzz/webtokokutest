@@ -10,7 +10,7 @@ import {
   DollarSign, CheckCircle2, XCircle, Send,
   Loader2, Download, FileJson, Table2, Info, ArrowLeft,
   PauseCircle, PlayCircle, Lock, Trash2, Crown,
-  Wifi, BatteryFull, ShoppingCart
+  Wifi, BatteryFull, ShoppingCart, Bot
 } from 'lucide-react'
 import { getStorefrontDisplayUrl } from '@/lib/storefront-url'
 import { sendAdminNotification, getSellerDetails, exportPlatformData } from '../admin/actions'
@@ -35,6 +35,8 @@ interface Admin694ClientProps {
     globalTraffic?: { totalViews: number; uniqueVisitors: number }
     rankedStores?: Array<{ totalViews: number; uniqueVisitors: number; name: string; slug: string }>
     dailyPlatformTrend?: Array<{ date: string; views: number }>
+    chatbotStores?: Array<{ store_id: string; name: string; slug: string; bot_name: string; conversations: number; messages: number; errors7d: number }>
+    chatbotTablesMissing?: boolean
   }
 }
 
@@ -830,6 +832,14 @@ export default function Admin694Client({ initialData }: Admin694ClientProps) {
             style={{ background: activeTab === 'feature-flags' ? 'rgba(36, 122, 82, 0.14)' : '', color: activeTab === 'feature-flags' ? '#247a52' : '', border: 'none', textAlign: 'left', width: '100%', cursor: 'pointer' }}
           >
             <span className={styles.navInner}><Flag size={17} /> Feature Flag</span>
+            <ChevronRight size={13} />
+          </button>
+          <button
+            onClick={() => setActiveTab('ai-chatbot')}
+            className={`${styles.navLink} ${activeTab === 'ai-chatbot' ? styles.navLinkActive : ''}`}
+            style={{ background: activeTab === 'ai-chatbot' ? 'rgba(36, 122, 82, 0.14)' : '', color: activeTab === 'ai-chatbot' ? '#247a52' : '', border: 'none', textAlign: 'left', width: '100%', cursor: 'pointer' }}
+          >
+            <span className={styles.navInner}><Bot size={17} /> Asisten AI</span>
             <ChevronRight size={13} />
           </button>
           <button
@@ -2236,6 +2246,128 @@ export default function Admin694Client({ initialData }: Admin694ClientProps) {
             </section>
           </div>
         )}
+
+        {/* ==========================================
+            TAB: ASISTEN AI (CHATBOT)
+            ========================================== */}
+        {activeTab === 'ai-chatbot' && (() => {
+          const chatbotFlag = flagsList.find((f: any) => f.key === 'ai_chatbot')
+          const chatbotStores = initialData.chatbotStores || []
+          const totalConversations = chatbotStores.reduce((sum, s) => sum + s.conversations, 0)
+          const totalMessages = chatbotStores.reduce((sum, s) => sum + s.messages, 0)
+          const totalErrors = chatbotStores.reduce((sum, s) => sum + s.errors7d, 0)
+
+          return (
+            <div className={styles.page}>
+              <header className={styles.pageHeader}>
+                <div>
+                  <h1 className={styles.pageTitle} style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
+                    <Bot size={26} color="#247a52" />
+                    Asisten AI Toko
+                  </h1>
+                  <p className={styles.pageSubtitle}>Kelola chatbot AI yang dipakai seller di halaman toko masing-masing.</p>
+                </div>
+              </header>
+
+              {initialData.chatbotTablesMissing && (
+                <div className={styles.empty} style={{ marginBottom: 16 }}>
+                  Data belum bisa dimuat. Pastikan migration <code className={styles.code}>step41_chatbot.sql</code> dan <code className={styles.code}>step42_chatbot_admin.sql</code> sudah dijalankan di Supabase.
+                </div>
+              )}
+
+              <section className={styles.card}>
+                <div className={styles.cardHeader}>
+                  <span className={styles.navInner}>
+                    <Info size={16} color="#247a52" />
+                    <strong>Kill switch ini mematikan Asisten AI di SEMUA toko sekaligus, tanpa perlu redeploy.</strong>
+                  </span>
+                </div>
+
+                {chatbotFlag ? (
+                  <div className={styles.flagRow}>
+                    <div className={styles.flagInfo}>
+                      <div className={`${styles.flagIcon} ${chatbotFlag.enabled_globally ? styles.flagIconOn : ''}`} style={{ background: chatbotFlag.enabled_globally ? '#e8f6ee' : '', color: chatbotFlag.enabled_globally ? '#247a52' : '' }}>
+                        <Bot size={20} />
+                      </div>
+                      <div>
+                        <h2 className={styles.flagName}>
+                          {chatbotFlag.name}
+                          <code className={styles.code}>{chatbotFlag.key}</code>
+                        </h2>
+                        <p className={styles.flagDesc}>{chatbotFlag.description}</p>
+                      </div>
+                    </div>
+
+                    <div className={styles.navInner}>
+                      <span className={`${styles.badge} ${chatbotFlag.enabled_globally ? styles.badgeOn : styles.badgeOff}`} style={{ fontSize: 11 }}>
+                        {chatbotFlag.enabled_globally ? 'Enabled' : 'Disabled'}
+                      </span>
+                      <button
+                        type="button"
+                        onClick={() => handleToggleFeatureFlag(chatbotFlag.id, chatbotFlag.key, chatbotFlag.enabled_globally)}
+                        disabled={isPendingFlag}
+                        className={`${styles.toggle} ${chatbotFlag.enabled_globally ? styles.toggleOn : ''}`}
+                        style={{ background: chatbotFlag.enabled_globally ? '#247a52' : '' }}
+                      >
+                        <span className={`${styles.toggleKnob} ${chatbotFlag.enabled_globally ? styles.toggleKnobOn : ''}`}>
+                          {isPendingFlag && <Loader2 size={12} className="animate-spin" style={{ color: '#247a52' }} />}
+                        </span>
+                      </button>
+                    </div>
+                  </div>
+                ) : (
+                  <div className={styles.empty}>
+                    Flag <code className={styles.code}>ai_chatbot</code> belum ada di database. Jalankan migration <code className={styles.code}>step42_chatbot_admin.sql</code> dulu.
+                  </div>
+                )}
+              </section>
+
+              <section className={styles.card} style={{ marginTop: 16 }}>
+                <div className={styles.cardHeader}>
+                  <span className={styles.navInner}>
+                    <strong>{chatbotStores.length} toko aktifkan Asisten AI</strong>
+                    <span className={styles.tableHint}>{totalConversations} percakapan &middot; {totalMessages} pesan &middot; {totalErrors} error (7 hari)</span>
+                  </span>
+                </div>
+
+                <table className={styles.table}>
+                  <thead>
+                    <tr>
+                      <th>Toko</th>
+                      <th>Nama Bot</th>
+                      <th>Percakapan</th>
+                      <th>Pesan</th>
+                      <th>Error (7 hari)</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    {chatbotStores.map((s) => (
+                      <tr key={s.store_id}>
+                        <td>
+                          <strong>{s.name}</strong>
+                          <span className={styles.tableHint}>/{s.slug}</span>
+                        </td>
+                        <td>{s.bot_name}</td>
+                        <td>{s.conversations}</td>
+                        <td>{s.messages}</td>
+                        <td>
+                          {s.errors7d > 0 ? (
+                            <span className={`${styles.badge} ${styles.badgeOff}`} style={{ fontSize: 10 }}>{s.errors7d} error</span>
+                          ) : (
+                            <span className={`${styles.badge} ${styles.badgeOn}`} style={{ fontSize: 10 }}>Aman</span>
+                          )}
+                        </td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+                {chatbotStores.length === 0 && !initialData.chatbotTablesMissing && (
+                  <div className={styles.empty}>Belum ada toko yang mengaktifkan Asisten AI.</div>
+                )}
+              </section>
+            </div>
+          )
+        })()}
 
         {/* ==========================================
             TAB: AUDIT LOGS
