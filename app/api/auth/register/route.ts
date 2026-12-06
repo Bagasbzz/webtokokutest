@@ -1,6 +1,6 @@
 import { NextResponse } from 'next/server';
 import { createClient } from '@/lib/supabase/server';
-import { validatePassword } from '@/lib/auth-validation';
+import { validatePassword, validateEmail, validatePhoneNumber } from '@/lib/auth-validation';
 import { verifyTurnstileToken } from '@/lib/turnstile';
 import { isFeatureEnabled } from '@/lib/feature-flags';
 import { checkRateLimit, rateLimitResponse } from '@/lib/rate-limit';
@@ -28,6 +28,20 @@ export async function POST(request: Request) {
     const pwdValidation = validatePassword(password);
     if (!pwdValidation.isValid) {
       return NextResponse.json({ error: pwdValidation.message }, { status: 400 });
+    }
+
+    const emailValidation = validateEmail(email);
+    if (!emailValidation.isValid) {
+      return NextResponse.json({ error: emailValidation.message }, { status: 400 });
+    }
+
+    const phoneValidation = validatePhoneNumber(no_wa);
+    if (!phoneValidation.isValid) {
+      return NextResponse.json({ error: phoneValidation.message }, { status: 400 });
+    }
+
+    if (!nama_lengkap || !String(nama_lengkap).trim()) {
+      return NextResponse.json({ error: 'Nama lengkap wajib diisi' }, { status: 400 });
     }
 
     const supabase = createClient();

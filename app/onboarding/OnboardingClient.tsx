@@ -37,6 +37,14 @@ const BUSINESS_CATEGORY_OPTIONS = [
   'Jasa',
   'Otomotif',
   'Hobi & Koleksi',
+  'Olahraga & Outdoor',
+  'Mainan & Perlengkapan Anak',
+  'Buku & Alat Tulis',
+  'Perhiasan',
+  'Furniture & Dekorasi',
+  'Pertanian & Perkebunan',
+  'Perlengkapan Bayi',
+  'Hewan Peliharaan',
   'Umum / Serba Ada',
 ]
 

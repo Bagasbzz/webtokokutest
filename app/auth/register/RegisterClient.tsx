@@ -5,7 +5,7 @@ import { useRouter } from 'next/navigation';
 import Link from 'next/link';
 import Script from 'next/script';
 import { ArrowLeft, CheckCircle2, Eye, EyeOff, Globe2, Package } from 'lucide-react';
-import { validatePassword } from '@/lib/auth-validation';
+import { validatePassword, validateEmail, validatePhoneNumber } from '@/lib/auth-validation';
 import { WebtokokuLogo } from '@/components/brand/WebtokokuLogo';
 import styles from './page.module.css';
 
@@ -48,6 +48,18 @@ export default function RegisterClient({ featureFlags }: { featureFlags: Record<
     const pwdValidation = validatePassword(password);
     if (!pwdValidation.isValid) {
       setError(pwdValidation.message);
+      return;
+    }
+
+    const emailValidation = validateEmail(email);
+    if (!emailValidation.isValid) {
+      setError(emailValidation.message);
+      return;
+    }
+
+    const phoneValidation = validatePhoneNumber(noWa);
+    if (!phoneValidation.isValid) {
+      setError(phoneValidation.message);
       return;
     }
 
@@ -156,7 +168,7 @@ export default function RegisterClient({ featureFlags }: { featureFlags: Record<
                   className={styles.input}
                   value={namaLengkap}
                   onChange={(e) => setNamaLengkap(e.target.value)}
-                  placeholder="Budi Santoso"
+                  placeholder="Dewi Anggraini"
                 />
               </div>
 

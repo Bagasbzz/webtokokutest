@@ -1,6 +1,7 @@
 import { NextResponse } from 'next/server';
 import { createClient } from '@/lib/supabase/server';
 import { createAdminClient } from '@/lib/supabase/admin';
+import { validatePhoneNumber } from '@/lib/auth-validation';
 import {
   sanitizeFontValue,
   sanitizePlainText,
@@ -52,6 +53,11 @@ export async function POST(request: Request) {
 
     if (!nama_toko || !slug || !template || !no_wa) {
       return NextResponse.json({ error: 'Data toko belum lengkap' }, { status: 400 });
+    }
+
+    const phoneValidation = validatePhoneNumber(no_wa);
+    if (!phoneValidation.isValid) {
+      return NextResponse.json({ error: phoneValidation.message }, { status: 400 });
     }
 
     if (!business_category || !String(business_category).trim()) {

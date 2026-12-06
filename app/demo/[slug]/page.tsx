@@ -404,7 +404,7 @@ export default function DemoPage({ params }: { params: { slug: string } }) {
     'reviews.item1_text': templateId === 'dapur' ? 'Rendangnya luar biasa empuk dan bumbunya benar-benar meresap!' : 'Sangat puas dengan kualitas produk dan pelayanan ramah admin.',
     'reviews.item1_name': 'Sarah, Jakarta',
     'reviews.item2_text': 'Pengiriman sangat cepat, dikemas rapi dan aman sampai di tempat.',
-    'reviews.item2_name': 'Budi, Bandung',
+    'reviews.item2_name': 'Rian, Bandung',
     'reviews.item3_text': 'Informasi produknya jelas, jadi lebih mudah memilih sebelum checkout.',
     'reviews.item3_name': 'Nadia, Surabaya',
     'feat1.title': templateId === 'herba' ? 'Bahan Alami' : 'Kualitas Premium',

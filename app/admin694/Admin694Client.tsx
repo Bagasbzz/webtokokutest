@@ -1771,11 +1771,11 @@ export default function Admin694Client({ initialData }: Admin694ClientProps) {
                     <div style={{ display: 'flex', flexDirection: 'column', gap: 14 }}>
                       <div className={styles.formGroup}>
                         <label className={styles.label}>Nama Lengkap Seller *</label>
-                        <input type="text" name="namaLengkap" placeholder="Budi Santoso" required className={styles.inputField} />
+                        <input type="text" name="namaLengkap" placeholder="Dewi Anggraini" required className={styles.inputField} />
                       </div>
                       <div className={styles.formGroup}>
                         <label className={styles.label}>Email Login Seller *</label>
-                        <input type="email" name="email" placeholder="budi@demo.com" required className={styles.inputField} />
+                        <input type="email" name="email" placeholder="seller@contoh.com" required className={styles.inputField} />
                       </div>
                       <div className={styles.formGroup}>
                         <label className={styles.label}>Password Akun *</label>
@@ -1796,7 +1796,7 @@ export default function Admin694Client({ initialData }: Admin694ClientProps) {
                         <input
                           type="text"
                           name="namaToko"
-                          placeholder="Butik Modis Budi"
+                          placeholder="Butik Zahra"
                           required
                           value={previewNamaToko}
                           onChange={(e) => setPreviewNamaToko(e.target.value)}
