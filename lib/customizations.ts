@@ -102,14 +102,19 @@ export function mergeWithDefaults(
     }
   })
 
+  // Hanya isi key ini dari data toko kalau template-nya memang punya field tersebut
+  // di skema editable-nya -- kalau tidak, nanti ditolak API saat disimpan utuh
+  // karena dianggap "Field kustomisasi tidak diizinkan" (contoh: luxe tidak punya hero.image_url).
+  const hasField = (key: string) => templateConfig.some(f => `${f.section}.${f.element}` === key)
+
   if (storeData) {
-    if (!merged['hero.title'] && storeData.hero_title) {
+    if (hasField('hero.title') && !merged['hero.title'] && storeData.hero_title) {
       merged['hero.title'] = storeData.hero_title
     }
-    if (!merged['hero.subtitle'] && storeData.hero_subtitle) {
+    if (hasField('hero.subtitle') && !merged['hero.subtitle'] && storeData.hero_subtitle) {
       merged['hero.subtitle'] = storeData.hero_subtitle
     }
-    if (!merged['hero.image_url'] && storeData.hero_image_url) {
+    if (hasField('hero.image_url') && !merged['hero.image_url'] && storeData.hero_image_url) {
       merged['hero.image_url'] = storeData.hero_image_url
     }
   }

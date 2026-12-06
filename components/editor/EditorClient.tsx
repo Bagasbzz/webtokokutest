@@ -28,6 +28,7 @@ import { saveDraft, loadDraft, clearDraft, getDraftAge } from '@/lib/editor-draf
 import { deleteAssetByUrl } from '@/lib/editor-upload'
 import { restoreRevisionToDraft } from '@/lib/revisions'
 import { useEditorHistory } from '@/hooks/useEditorHistory'
+import { getStorefrontDisplayUrl } from '@/lib/storefront-url'
 import type { EditableElement } from '@/lib/template-editables'
 import { SectionSidebar } from './SectionSidebar'
 import dynamic from 'next/dynamic'
@@ -642,7 +643,7 @@ export function EditorClient({
             </button>
           </div>
 
-          <a href={`/${storeSlug}`} target="_blank" rel="noopener noreferrer" style={s.btnSecondary} className="btn-view-store">
+          <a href={getStorefrontDisplayUrl(storeSlug)} target="_blank" rel="noopener noreferrer" style={s.btnSecondary} className="btn-view-store">
             Lihat Toko <ExternalLink size={14} style={{ marginLeft: '4px', verticalAlign: 'text-bottom' }} />
           </a>
           

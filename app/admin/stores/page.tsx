@@ -2,6 +2,7 @@ import Link from 'next/link'
 import { adminGuard } from '@/lib/admin-guard'
 import { createAdminClient } from '@/lib/supabase/admin'
 import { formatPlanExpiry, getEffectivePlan } from '@/lib/plan'
+import { getStorefrontDisplayUrl } from '@/lib/storefront-url'
 import styles from '../admin.module.css'
 import { updateStorePlanForm } from './actions'
 
@@ -52,7 +53,7 @@ export default async function AdminStoresPage() {
               return (
                 <tr key={store.id}>
                   <td>
-                    <Link href={`/${store.slug}`} target="_blank" className={styles.inlineLink}>{store.nama_toko}</Link>
+                    <Link href={getStorefrontDisplayUrl(store.slug)} target="_blank" className={styles.inlineLink}>{store.nama_toko}</Link>
                     <span className={styles.tableHint}>/{store.slug}{store.custom_domain ? ` - ${store.custom_domain}` : ''}</span>
                   </td>
                   <td>
