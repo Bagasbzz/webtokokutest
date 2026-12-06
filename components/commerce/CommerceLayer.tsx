@@ -7,6 +7,7 @@ import { ProductDrawer } from './ProductDrawer'
 import { StoreProvider } from './StoreContext'
 import { useCartStore } from '@/store/useCartStore'
 import { sanitizeColorValue } from '@/lib/customization-security'
+import { ChatbotWidget } from './ChatbotWidget'
 
 interface CommerceLayerProps {
   children: React.ReactNode
@@ -22,6 +23,11 @@ interface CommerceLayerProps {
   }
   featureFlags?: Record<string, boolean>
   showWatermark?: boolean
+  chatbot?: {
+    enabled: boolean
+    bot_name: string
+    greeting_message: string | null
+  } | null
 }
 
 import { useProductStore } from '@/store/useProductStore'
@@ -66,7 +72,7 @@ function hexToRgb(hex: string): string {
   return '22, 163, 74'
 }
 
-export function CommerceLayer({ children, store, featureFlags, showWatermark = false }: CommerceLayerProps) {
+export function CommerceLayer({ children, store, featureFlags, showWatermark = false, chatbot }: CommerceLayerProps) {
   const setStoreSlug = useCartStore(s => s.setStoreSlug)
   const isCartOpen = useCartStore(s => s.isDrawerOpen)
   const isPDPOpen = useProductStore(s => s.isPDPOpen)
@@ -106,6 +112,14 @@ export function CommerceLayer({ children, store, featureFlags, showWatermark = f
         <CartFAB />
         <CartDrawer />
         <ProductDrawer />
+        {chatbot?.enabled && (
+          <ChatbotWidget
+            storeId={store.id}
+            storeSlug={store.slug}
+            botName={chatbot.bot_name}
+            greeting={chatbot.greeting_message}
+          />
+        )}
       </div>
       <style jsx global>{`
         .wtk-powered-by {

@@ -33,7 +33,8 @@ import {
   Palette,
   CreditCard,
   Wand2,
-  Crown
+  Crown,
+  Bot
 } from 'lucide-react'
 import styles from './layout.module.css'
 import { useToast } from '@/hooks/useToast'
@@ -113,6 +114,7 @@ export default function DashboardClient({
     if (pathname === '/dashboard/pengaturan/alamat') return 'Alamat Toko'
     if (pathname === '/dashboard/pengaturan/pengiriman') return 'Pengaturan Pengiriman'
     if (pathname === '/dashboard/pengaturan/pembayaran') return 'Metode Pembayaran'
+    if (pathname === '/dashboard/pengaturan/ai-asisten') return 'Asisten AI'
     return 'Webtokoku'
   }
 
@@ -222,13 +224,21 @@ export default function DashboardClient({
             <Truck size={18} />
             <span>Pengaturan Pengiriman</span>
           </Link>
-          <Link 
-            href="/dashboard/pengaturan/pembayaran" 
+          <Link
+            href="/dashboard/pengaturan/pembayaran"
             className={`${styles.navItem} ${styles.navItemCollapse} ${pathname === '/dashboard/pengaturan/pembayaran' ? styles.active : ''}`}
             onClick={() => setMobileMenuOpen(false)}
           >
             <CreditCard size={18} />
             <span>Metode Pembayaran</span>
+          </Link>
+          <Link
+            href="/dashboard/pengaturan/ai-asisten"
+            className={`${styles.navItem} ${styles.navItemCollapse} ${pathname === '/dashboard/pengaturan/ai-asisten' ? styles.active : ''}`}
+            onClick={() => setMobileMenuOpen(false)}
+          >
+            <Bot size={18} />
+            <span>Asisten AI</span>
           </Link>
         </nav>
 

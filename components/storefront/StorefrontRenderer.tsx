@@ -4,19 +4,21 @@ import { fetchStoreCustomizations, mergeWithDefaults } from '@/lib/customization
 import { getAllFeatureFlags } from '@/lib/feature-flags'
 import { getStorePaymentMethods, getStoreProducts, getStoreShippingSettings, getStoreCategories, type PublicStore } from '@/lib/public-store'
 import { applyPublicCategoryLimit, applyPublicProductLimit, shouldShowWebtokokuWatermark } from '@/lib/plan'
+import { getChatbotPublicConfig } from '@/lib/ai-chat'
 
 type Props = {
   store: PublicStore
 }
 
 export async function StorefrontRenderer({ store }: Props) {
-  const [products, paymentMethods, shippingSettings, dbCustomizations, featureFlags, categories] = await Promise.all([
+  const [products, paymentMethods, shippingSettings, dbCustomizations, featureFlags, categories, chatbot] = await Promise.all([
     getStoreProducts(store.id),
     getStorePaymentMethods(store.id),
     getStoreShippingSettings(store.id),
     fetchStoreCustomizations(store.id),
     getAllFeatureFlags(),
     getStoreCategories(store.id),
+    getChatbotPublicConfig(store.id),
   ])
 
   const customizations = mergeWithDefaults(dbCustomizations, store.template || 'butik', store)
@@ -63,6 +65,7 @@ export async function StorefrontRenderer({ store }: Props) {
       }}
       featureFlags={featureFlags}
       showWatermark={shouldShowWebtokokuWatermark(store)}
+      chatbot={chatbot}
     >
       <AnalyticsTracker storeId={store.id} />
       {template}
