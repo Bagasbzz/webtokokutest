@@ -483,7 +483,10 @@ export function EditorClient({
         body: JSON.stringify({ store_id: storeId, data: dataToPublish })
       })
       
-      if (!saveRes.ok) throw new Error('Gagal sinkronisasi draft sebelum publish.')
+      if (!saveRes.ok) {
+        const saveJson = await saveRes.json().catch(() => null)
+        throw new Error(saveJson?.error || 'Gagal sinkronisasi draft sebelum publish.')
+      }
 
       // 2. Publish
       const res = await fetch('/api/customizations/publish', {

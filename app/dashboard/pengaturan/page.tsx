@@ -22,6 +22,59 @@ import {
 } from 'lucide-react'
 import styles from './page.module.css'
 
+// Hitung warna secondary otomatis dari primary (tint lebih terang, hue & saturasi sama)
+// supaya seller cukup pilih satu warna dan kombinasinya tetap serasi.
+function deriveSecondaryColor(hex: string): string {
+  const match = /^#?([0-9a-f]{6})$/i.exec(hex)
+  if (!match) return hex
+
+  const r = parseInt(match[1].slice(0, 2), 16) / 255
+  const g = parseInt(match[1].slice(2, 4), 16) / 255
+  const b = parseInt(match[1].slice(4, 6), 16) / 255
+
+  const max = Math.max(r, g, b)
+  const min = Math.min(r, g, b)
+  let h = 0
+  let s = 0
+  const l = (max + min) / 2
+
+  if (max !== min) {
+    const d = max - min
+    s = l > 0.5 ? d / (2 - max - min) : d / (max + min)
+    switch (max) {
+      case r: h = (g - b) / d + (g < b ? 6 : 0); break
+      case g: h = (b - r) / d + 2; break
+      default: h = (r - g) / d + 4
+    }
+    h /= 6
+  }
+
+  const newL = Math.min(0.92, l + 0.18)
+
+  const hue2rgb = (p: number, q: number, t: number) => {
+    if (t < 0) t += 1
+    if (t > 1) t -= 1
+    if (t < 1 / 6) return p + (q - p) * 6 * t
+    if (t < 1 / 2) return q
+    if (t < 2 / 3) return p + (q - p) * (2 / 3 - t) * 6
+    return p
+  }
+
+  let nr: number, ng: number, nb: number
+  if (s === 0) {
+    nr = ng = nb = newL
+  } else {
+    const q = newL < 0.5 ? newL * (1 + s) : newL + s - newL * s
+    const p = 2 * newL - q
+    nr = hue2rgb(p, q, h + 1 / 3)
+    ng = hue2rgb(p, q, h)
+    nb = hue2rgb(p, q, h - 1 / 3)
+  }
+
+  const toHex = (v: number) => Math.round(v * 255).toString(16).padStart(2, '0')
+  return `#${toHex(nr)}${toHex(ng)}${toHex(nb)}`
+}
+
 const PRESET_COLOR_PAIRS = [
   { name: 'Skincare Emerald', primary: '#059669', secondary: '#10B981' },
   { name: 'Kuliner Orange', primary: '#EA580C', secondary: '#F97316' },
@@ -303,10 +356,14 @@ export default function PengaturanPage() {
                   <div style={{ flex: 1, minWidth: '180px' }}>
                     <span style={{ fontSize: '12px', fontWeight: 600, color: '#64748b', display: 'block', marginBottom: '6px' }}>Warna Utama (Primary)</span>
                     <div className={styles.colorPickerWrapper}>
-                      <input 
-                        type="color" 
-                        value={warnaPrimary} 
-                        onChange={e => setWarnaPrimary(e.target.value)}
+                      <input
+                        type="color"
+                        value={warnaPrimary}
+                        onChange={e => {
+                          const next = e.target.value
+                          setWarnaPrimary(next)
+                          setWarnaSecondary(deriveSecondaryColor(next))
+                        }}
                         className={styles.colorPicker}
                       />
                       <span className={styles.colorValue}>{warnaPrimary.toUpperCase()}</span>
@@ -315,9 +372,9 @@ export default function PengaturanPage() {
                   <div style={{ flex: 1, minWidth: '180px' }}>
                     <span style={{ fontSize: '12px', fontWeight: 600, color: '#64748b', display: 'block', marginBottom: '6px' }}>Warna Aksen (Secondary)</span>
                     <div className={styles.colorPickerWrapper}>
-                      <input 
-                        type="color" 
-                        value={warnaSecondary} 
+                      <input
+                        type="color"
+                        value={warnaSecondary}
                         onChange={e => setWarnaSecondary(e.target.value)}
                         className={styles.colorPicker}
                       />
@@ -325,6 +382,10 @@ export default function PengaturanPage() {
                     </div>
                   </div>
                 </div>
+
+                <p className={styles.hint} style={{ marginTop: '-10px', marginBottom: '4px' }}>
+                  Warna aksen otomatis dihitung dari warna utama (tint lebih terang). Masih bisa diubah manual kalau mau kombinasi lain.
+                </p>
 
                 <div className={styles.colorSection}>
                   <span style={{ fontSize: '12px', fontWeight: 600, color: '#64748b', display: 'block', marginBottom: '8px' }}>Preset Warna Cepat:</span>
