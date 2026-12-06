@@ -13,6 +13,7 @@ export type ModerationResult = {
   score: number
   categories: string[]
   matchedTerms: string[]
+  matchedFields: string[]
   reason: string | null
   sellerMessage: string | null
   shouldBlockPublish: boolean
@@ -95,11 +96,13 @@ export function moderateContent(inputs: ModerationInput[]): ModerationResult {
   let score = 0
   const matchedTerms: string[] = []
   const categories: string[] = []
+  const matchedFieldsSet = new Set<string>()
 
   for (const input of inputs) {
     const text = normalizeText(input.value)
     if (!text.trim()) continue
 
+    const termCountBefore = matchedTerms.length
     const weight = input.weight ?? 1
     const fieldBoost = /slug|nama|title|judul/i.test(input.field) ? 1.5 : 1
 
@@ -143,7 +146,10 @@ export function moderateContent(inputs: ModerationInput[]): ModerationResult {
       }
     }
 
-    const externalLinks = text.match(/https?:\/\/[^\s]+/g) || []
+    // Field seperti "hero.image_url", "social.instagram_url", "location.map_url"
+    // SEMESTINYA berisi URL (gambar/video/link sosial), jangan dianggap "link mencurigakan".
+    const isUrlField = /url$/i.test(input.field)
+    const externalLinks = isUrlField ? [] : (text.match(/https?:\/\/[^\s]+/g) || [])
     if (externalLinks.length > 0) {
       score += 12 * externalLinks.length
       matchedTerms.push('link eksternal')
@@ -160,6 +166,10 @@ export function moderateContent(inputs: ModerationInput[]): ModerationResult {
       score += 18 + repeated.length * 4
       matchedTerms.push(...repeated)
       categories.push('spam SEO')
+    }
+
+    if (matchedTerms.length > termCountBefore) {
+      matchedFieldsSet.add(input.field)
     }
   }
 
@@ -189,6 +199,7 @@ export function moderateContent(inputs: ModerationInput[]): ModerationResult {
     score,
     categories: cleanCategories,
     matchedTerms: cleanTerms,
+    matchedFields: Array.from(matchedFieldsSet),
     reason,
     sellerMessage: createSellerModerationMessage(level, cleanTerms, cleanCategories),
     shouldBlockPublish: level === 'medium' || level === 'high',

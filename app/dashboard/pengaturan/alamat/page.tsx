@@ -38,6 +38,7 @@ export default function AlamatPage() {
   const [searchResults, setSearchResults] = useState<LocationResult[]>([])
   const [isSearching, setIsSearching] = useState(false)
   const [selectedLocation, setSelectedLocation] = useState<LocationResult | null>(null)
+  const [autoMatchNotice, setAutoMatchNotice] = useState<string | null>(null)
 
   useEffect(() => {
     async function fetchData() {
@@ -63,7 +64,7 @@ export default function AlamatPage() {
               const locationLabel = address.village_name && address.district_name && address.regency_name
                 ? `${address.village_name}, ${address.district_name}, ${address.regency_name}`
                 : address.district_name || address.label || 'Lokasi tersimpan'
-              
+
               setSelectedLocation({
                 id: address.subdistrict_id,
                 name: locationLabel,
@@ -71,6 +72,14 @@ export default function AlamatPage() {
                 full_name: address.alamat_lengkap
               })
               setSearchQuery(locationLabel)
+            } else if (address.village_name || address.district_name || address.regency_name) {
+              // Alamat dari onboarding belum punya subdistrict_id (ID RajaOngkir),
+              // coba cocokkan otomatis dari nama wilayah supaya user tidak perlu ketik ulang dari nol.
+              const locationLabel = [address.village_name, address.district_name, address.regency_name]
+                .filter(Boolean)
+                .join(', ')
+              setSearchQuery(locationLabel)
+              autoMatchLocation(locationLabel, address.district_name)
             }
           }
         }
@@ -82,6 +91,45 @@ export default function AlamatPage() {
     }
     fetchData()
   }, [])
+
+  const autoMatchLocation = async (query: string, districtName?: string) => {
+    if (!query || query.length < 3) return
+    setIsSearching(true)
+    try {
+      const res = await fetch(`/api/shipping/search?q=${encodeURIComponent(query)}`)
+      const data = await res.json()
+      if (!data?.data && !data?.results) return
+
+      const items = data.data || data.results || []
+      const results: LocationResult[] = items.map((r: any) => ({
+        id: r.code || r.subdistrict_id || r.id,
+        name: r.name || r.subdistrict_name,
+        type: 'subdistrict',
+        full_name: r.label || r.full_name || `${r.name || r.subdistrict_name}, ${r.district || r.district_name}, ${r.city || r.city_name}, ${r.province || r.province_name}`
+      }))
+
+      if (results.length === 0) {
+        setAutoMatchNotice('Lokasi dari pendaftaran belum ketemu otomatis. Silakan cari ulang di bawah untuk kalkulasi ongkir otomatis.')
+        return
+      }
+
+      const exactMatch = districtName
+        ? results.find(r => r.full_name.toLowerCase().includes(districtName.toLowerCase()))
+        : null
+
+      if (exactMatch) {
+        handleSelectLocation(exactMatch)
+        setAutoMatchNotice('Lokasi dicocokkan otomatis dari data pendaftaran. Cek kembali sebelum disimpan.')
+      } else {
+        setSearchResults(results)
+        setAutoMatchNotice('Pilih lokasi yang sesuai di bawah ini supaya ongkir bisa dihitung otomatis.')
+      }
+    } catch (err) {
+      console.error('Auto-match location error:', err)
+    } finally {
+      setIsSearching(false)
+    }
+  }
 
   const handleSearch = async () => {
     if (!searchQuery || searchQuery.length < 3) return
@@ -112,6 +160,7 @@ export default function AlamatPage() {
     setSelectedLocation(loc)
     setSearchQuery(loc.full_name)
     setSearchResults([])
+    setAutoMatchNotice(null)
   }
 
   const handleSubmit = async (e: React.FormEvent) => {
@@ -225,16 +274,19 @@ export default function AlamatPage() {
 
               <div className={styles.formGroup}>
                 <label>Cari Lokasi (Kecamatan/Kelurahan) <span className={styles.required}>*</span></label>
+                {autoMatchNotice && (
+                  <p style={{ fontSize: '12px', color: '#b45309', margin: '0 0 6px' }}>{autoMatchNotice}</p>
+                )}
                 <div style={{ display: 'flex', gap: '8px' }}>
-                  <input 
-                    type="text" 
-                    value={searchQuery} 
-                    onChange={e => setSearchQuery(e.target.value)} 
+                  <input
+                    type="text"
+                    value={searchQuery}
+                    onChange={e => setSearchQuery(e.target.value)}
                     placeholder="Ketik minimal 3 karakter..."
                     style={{ flex: 1 }}
                   />
-                  <button 
-                    type="button" 
+                  <button
+                    type="button"
                     onClick={handleSearch}
                     disabled={isSearching || searchQuery.length < 3}
                     className={styles.btnSecondary}

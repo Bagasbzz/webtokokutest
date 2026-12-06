@@ -134,6 +134,7 @@ export async function POST(req: NextRequest) {
           level: moderation.level,
           status: moderation.status,
           matched_terms: moderation.matchedTerms,
+          matched_fields: moderation.matchedFields,
         },
       }, { status: 400 })
     }

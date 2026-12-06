@@ -495,6 +495,22 @@ export function EditorClient({
       const json = await res.json()
 
       if (!res.ok || json.error) {
+        const matchedField: string | undefined = json.moderation?.matched_fields?.[0]
+        if (matchedField) {
+          const section = matchedField.split('.')[0]
+          if (section && grouped[section]) {
+            setActiveSection(section)
+          }
+          const fieldDef = schema.find(f => `${f.section}.${f.element}` === matchedField)
+          const fieldLabel = fieldDef?.label || matchedField
+          const sectionLabel = SECTION_LABELS[section] || section
+          setPublishState('error')
+          setToast({
+            type: 'error',
+            msg: `${json.error || 'Konten perlu ditinjau.'} Cek bagian "${sectionLabel}" → field "${fieldLabel}".`
+          })
+          return
+        }
         throw new Error(json.error || 'Gagal mempublikasikan ke live.')
       }
 
