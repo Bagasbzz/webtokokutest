@@ -178,9 +178,10 @@ export default function RegisterClient({ featureFlags }: { featureFlags: Record<
                   id="noWa"
                   type="tel"
                   required
+                  maxLength={15}
                   className={styles.input}
                   value={noWa}
-                  onChange={(e) => setNoWa(e.target.value)}
+                  onChange={(e) => setNoWa(e.target.value.replace(/[^\d+]/g, '').slice(0, 15))}
                   placeholder="081234567890"
                 />
               </div>

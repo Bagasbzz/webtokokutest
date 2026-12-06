@@ -595,7 +595,7 @@ export default function OnboardingClient({ featureFlags }: { featureFlags: Recor
                 <label className={styles.label}><Phone size={13} />Nomor WhatsApp</label>
                 <div className={styles.inputWrapper}>
                   <span className={styles.prefix}>+62</span>
-                  <input className={`${styles.input} ${styles.inputWithPrefix}`} placeholder="81234567890" value={noWa} onChange={e => setNoWa(e.target.value.replace(/\D/g, ''))} />
+                  <input className={`${styles.input} ${styles.inputWithPrefix}`} placeholder="81234567890" maxLength={13} value={noWa} onChange={e => setNoWa(e.target.value.replace(/\D/g, '').slice(0, 13))} />
                 </div>
               </div>
               <div style={{ flex: 1 }} />
@@ -822,43 +822,25 @@ export default function OnboardingClient({ featureFlags }: { featureFlags: Recor
 
             <div className={`${styles.footer} ${styles.footerBetween}`}>
               <button className={styles.btnGhost} onClick={() => setStep(2)}><ArrowLeft size={16} /> Kembali</button>
-              <button className={styles.btnPrimary} onClick={() => setStep(4)}>Lanjut ke Preview <ArrowRight size={16} /></button>
+              <button className={styles.btnPrimary} onClick={() => setStep(4)}>Lanjut <ArrowRight size={16} /></button>
             </div>
           </div>
         )}
 
-        {/* STEP 4 - Full Preview + Publish */}
+        {/* STEP 4 - Publish (preview visual sementara dimatikan dulu, masih bermasalah) */}
         {step === 4 && (
-          <div className={styles.fullPreviewWrap}>
+          <div className={styles.card}>
             {error && <div className={styles.error}>{error}</div>}
-            <div className={styles.publishBar}>
-              <button className={styles.btnGhost} onClick={() => setStep(3)}><ArrowLeft size={16} /> Edit</button>
-              <span className={styles.publishUrl}>{storefrontHost}</span>
-              <button className={styles.btnPublish} disabled={isLoading} onClick={handleSubmit}>
+            <div className={styles.header}>
+              <div className={styles.headerIcon}><Eye size={22} /></div>
+              <h1>Siap terbit</h1>
+              <p>Toko kamu akan tersedia di <strong>{storefrontHost}</strong>. Kamu masih bisa mengubah tampilan dan isi toko dari dashboard setelah ini.</p>
+            </div>
+            <div className={`${styles.footer} ${styles.footerBetween}`}>
+              <button className={styles.btnGhost} onClick={() => setStep(3)}><ArrowLeft size={16} /> Kembali</button>
+              <button className={styles.btnPrimary} disabled={isLoading} onClick={handleSubmit}>
                 {isLoading ? <Loader2 size={16} className="animate-spin" /> : <><Check size={16} /> Terbitkan toko</>}
               </button>
-            </div>
-            <div className={styles.previewBrowser}>
-              <div className={styles.previewBrowserBar}>
-                <div className={styles.browserDot} style={{ background: '#f87171' }} />
-                <div className={styles.browserDot} style={{ background: '#fbbf24' }} />
-                <div className={styles.browserDot} style={{ background: '#4ade80' }} />
-                <div className={styles.previewBrowserUrl}>{storefrontHost}</div>
-              </div>
-              <div className={styles.previewBrowserContent}>
-                <TemplatePreview
-                  template={template}
-                  namaToko={heroTitle || namaToko}
-                  slug={slug}
-                  deskripsi={heroSubtitle || deskripsi}
-                  warnaTema={warnaTema}
-                  heroImageUrl={heroImageUrl}
-                  fontHeading={fontHeading}
-                  heroTitle={heroTitle}
-                  heroSubtitle={heroSubtitle}
-                  draftProducts={draftProducts}
-                />
-              </div>
             </div>
           </div>
         )}
