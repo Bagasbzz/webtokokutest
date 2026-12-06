@@ -54,7 +54,7 @@ function normalizeText(value: unknown): string {
 function normalizePhraseText(value: string): string {
   return value
     .toLowerCase()
-    .replace(/[^a-z]+/g, ' ')
+    .replace(/[^a-z0-9]+/g, ' ')
     .replace(/\s+/g, ' ')
     .trim()
 }
@@ -85,7 +85,8 @@ function hasStrongPhrase(text: string, phrase: string) {
 function findRepeatedSuspiciousTerms(text: string, terms: string[]) {
   const repeated: string[] = []
   for (const term of terms) {
-    const regex = new RegExp(term.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'), 'gi')
+    const escaped = term.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')
+    const regex = new RegExp(`(^|[^a-z0-9])${escaped}([^a-z0-9]|$)`, 'gi')
     const count = text.match(regex)?.length || 0
     if (count >= 4) repeated.push(term)
   }
@@ -131,7 +132,7 @@ export function moderateContent(inputs: ModerationInput[]): ModerationResult {
     }
 
     for (const term of ILLEGAL_TERMS) {
-      if (text.includes(term)) {
+      if (hasWord(text, term)) {
         score += Math.round(24 * weight * fieldBoost)
         matchedTerms.push(term)
         categories.push('produk ilegal/berbahaya')
@@ -139,7 +140,7 @@ export function moderateContent(inputs: ModerationInput[]): ModerationResult {
     }
 
     for (const term of ABUSE_TERMS) {
-      if (text.includes(term)) {
+      if (hasWord(text, term)) {
         score += Math.round(18 * weight * fieldBoost)
         matchedTerms.push(term)
         categories.push('konten berbahaya')
