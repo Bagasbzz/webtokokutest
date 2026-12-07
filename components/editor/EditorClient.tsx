@@ -210,6 +210,12 @@ export function EditorClient({
   // Section hide from inline toolbar
   const handleSectionHide = (sectionId: string) => {
     const visKey = `${sectionId}.visible`
+    const canHide = schema.some(f => `${f.section}.${f.element}` === visKey)
+    if (!canHide) {
+      setToast({ type: 'error', msg: `Section "${sectionId}" tidak bisa disembunyikan di template ini.` })
+      setTimeout(() => setToast(null), 2500)
+      return
+    }
     handleChange(visKey, 'false')
     setToast({ type: 'success', msg: `Section "${sectionId}" disembunyikan.` })
     setTimeout(() => setToast(null), 2500)

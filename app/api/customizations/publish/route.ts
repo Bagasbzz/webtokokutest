@@ -3,7 +3,7 @@ import { cookies } from 'next/headers'
 import { createClient } from '@supabase/supabase-js'
 import { NextRequest, NextResponse } from 'next/server'
 import { revalidatePath } from 'next/cache'
-import { sanitizeCustomizationEntry } from '@/lib/customization-security'
+import { getAllowedCustomizationField, sanitizeCustomizationEntry } from '@/lib/customization-security'
 import {
   customizationModerationInputs,
   isLockedModerationStatus,
@@ -98,12 +98,18 @@ export async function POST(req: NextRequest) {
     const sanitizedDrafts = []
     for (const r of drafts) {
       const key = `${r.section_key}.${r.element_key}`
-      const sanitized = sanitizeCustomizationEntry(key, r.value, ownedStore.template || 'butik')
+      const templateId = ownedStore.template || 'butik'
+      if (!getAllowedCustomizationField(templateId, key)) continue
+      const sanitized = sanitizeCustomizationEntry(key, r.value, templateId)
       if (!sanitized.ok) {
         return NextResponse.json({ error: sanitized.error }, { status: 400 })
       }
       snapshot[key] = sanitized.value
       sanitizedDrafts.push({ ...r, value: sanitized.value })
+    }
+
+    if (sanitizedDrafts.length === 0) {
+      return NextResponse.json({ error: 'Tidak ada draft untuk dipublikasikan' }, { status: 400 })
     }
 
     const moderation = moderateContent(customizationModerationInputs(snapshot))

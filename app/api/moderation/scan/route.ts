@@ -92,6 +92,16 @@ export async function POST(request: NextRequest) {
     }
 
     const moderation = moderateContent(productModerationInputs(product))
+    // Keputusan admin (suspend/blokir) tidak boleh ditimpa hasil scan otomatis.
+    const adminLocked = product.moderation_status === 'suspended' || product.moderation_status === 'blocked'
+    if (adminLocked) {
+      return NextResponse.json({
+        ...safeModerationResponse(moderation),
+        blocked: true,
+        message: 'Produk ini sedang ditangguhkan admin. Ajukan banding dari dashboard.',
+      })
+    }
+
     await serviceClient
       .from('products')
       .update({

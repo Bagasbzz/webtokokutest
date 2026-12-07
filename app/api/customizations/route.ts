@@ -92,9 +92,9 @@ export async function POST(req: NextRequest) {
     const rows = []
     for (const [compositeKey, rawValue] of Object.entries(customizationData)) {
       const field = getAllowedCustomizationField(store.template || 'butik', compositeKey)
-      if (!field) {
-        return NextResponse.json({ error: `Field kustomisasi tidak diizinkan: ${compositeKey}` }, { status: 400 })
-      }
+      // Key sisa template lama / field yang tidak ada di skema template aktif dilewati,
+      // supaya satu key yatim tidak menggagalkan seluruh penyimpanan.
+      if (!field) continue
 
       const sanitized = sanitizeCustomizationValue(field, rawValue)
       if (!sanitized.ok) {

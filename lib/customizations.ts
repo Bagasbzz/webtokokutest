@@ -38,13 +38,17 @@ export async function fetchStoreCustomizations(storeId: string): Promise<StoreCu
 /**
  * Fetch customization data for the Dashboard Editor
  * Logic: Draft > Published
+ * Butuh client yang membawa sesi seller: RLS hanya membuka baris draft untuk pemilik toko.
  */
-export async function fetchEditorCustomizations(storeId: string): Promise<StoreCustomizations> {
+export async function fetchEditorCustomizations(
+  storeId: string,
+  sessionClient?: { from: (table: string) => any }
+): Promise<StoreCustomizations> {
   try {
     const url = process.env.NEXT_PUBLIC_SUPABASE_URL
     const key = process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY
-    if (!url || !key) return {}
-    const supabase = createPublicClient(url, key)
+    if (!sessionClient && (!url || !key)) return {}
+    const supabase = sessionClient || createPublicClient(url!, key!)
 
     const { data } = await supabase
       .from('template_customizations')
@@ -57,7 +61,7 @@ export async function fetchEditorCustomizations(storeId: string): Promise<StoreC
     const draftMap: Record<string, string> = {}
     const publishedMap: Record<string, string> = {}
 
-    data.forEach(item => {
+    data.forEach((item: { section_key: string; element_key: string; value: string; is_draft: boolean }) => {
       const key = `${item.section_key}.${item.element_key}`
       if (item.is_draft) {
         draftMap[key] = item.value
@@ -81,8 +85,13 @@ export function mergeWithDefaults(
   templateId: string,
   storeData: any 
 ): StoreCustomizations {
-  const merged: StoreCustomizations = { ...customizations }
   const templateConfig = TEMPLATE_EDITABLES[templateId] || []
+  const allowedKeys = new Set(templateConfig.map(f => `${f.section}.${f.element}`))
+  // Buang key yang bukan milik template aktif (mis. sisa template sebelumnya) supaya
+  // editor tidak mengirim ulang key yang akan ditolak API.
+  const merged: StoreCustomizations = Object.fromEntries(
+    Object.entries(customizations).filter(([key]) => allowedKeys.size === 0 || allowedKeys.has(key))
+  )
 
   templateConfig.forEach(field => {
     const key = `${field.section}.${field.element}`
@@ -105,7 +114,7 @@ export function mergeWithDefaults(
   // Hanya isi key ini dari data toko kalau template-nya memang punya field tersebut
   // di skema editable-nya -- kalau tidak, nanti ditolak API saat disimpan utuh
   // karena dianggap "Field kustomisasi tidak diizinkan" (contoh: luxe tidak punya hero.image_url).
-  const hasField = (key: string) => templateConfig.some(f => `${f.section}.${f.element}` === key)
+  const hasField = (key: string) => allowedKeys.has(key)
 
   if (storeData) {
     if (hasField('hero.title') && !merged['hero.title'] && storeData.hero_title) {

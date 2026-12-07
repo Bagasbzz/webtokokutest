@@ -159,8 +159,8 @@ export async function getStoreByCustomDomain(domain: string): Promise<PublicStor
   }
 }
 
-export async function getStoreById(id: string): Promise<PublicStore | null> {
-  const supabase = getPublicClient()
+export async function getStoreById(id: string, sessionClient?: { from: (table: string) => any }): Promise<PublicStore | null> {
+  const supabase = sessionClient || getPublicClient()
   if (!supabase) return null
 
   try {

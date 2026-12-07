@@ -3,6 +3,7 @@
 import { useEffect, useState } from 'react'
 import { useRouter } from 'next/navigation'
 import { getMyStore } from '@/lib/store'
+import { createClient } from '@/lib/supabase/client'
 import { fetchEditorCustomizations, mergeWithDefaults } from '@/lib/customizations'
 import { TEMPLATE_EDITABLES } from '@/lib/template-editables'
 import { EditorClient } from '@/components/editor/EditorClient'
@@ -33,7 +34,7 @@ export default function EditorPage() {
         }
 
         const templateId: string = store.template || 'butik'
-        const dbCustomizations = await fetchEditorCustomizations(store.id)
+        const dbCustomizations = await fetchEditorCustomizations(store.id, createClient())
         const savedCustomizations = mergeWithDefaults(dbCustomizations, templateId, store)
 
         setData({
