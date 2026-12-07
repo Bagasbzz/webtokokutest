@@ -17,6 +17,16 @@ export async function POST(request: NextRequest) {
       return NextResponse.json({ error: 'Parameter tidak lengkap' }, { status: 400 })
     }
 
+    const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i
+    if (
+      (store_id && !UUID.test(String(store_id))) ||
+      String(visitor_id).length > 100 ||
+      String(path).length > 300 ||
+      !String(path).startsWith('/')
+    ) {
+      return NextResponse.json({ error: 'Parameter tidak valid' }, { status: 400 })
+    }
+
     const supabase = createAdminClient()
 
     // Lakukan insert ke tabel store_traffic.
@@ -26,7 +36,7 @@ export async function POST(request: NextRequest) {
       store_id: store_id || null,
       visitor_id,
       path,
-      referrer: referrer || null,
+      referrer: referrer ? String(referrer).slice(0, 500) : null,
     })
 
     if (error) {

@@ -12,6 +12,21 @@ const nextConfig = {
     ];
   },
 
+  async headers() {
+    return [
+      {
+        source: '/:path*',
+        headers: [
+          // SAMEORIGIN: preview editor memuat halaman toko lewat iframe dari origin yang sama.
+          { key: 'X-Frame-Options', value: 'SAMEORIGIN' },
+          { key: 'X-Content-Type-Options', value: 'nosniff' },
+          { key: 'Referrer-Policy', value: 'strict-origin-when-cross-origin' },
+          { key: 'Permissions-Policy', value: 'camera=(), microphone=(), geolocation=()' },
+        ],
+      },
+    ];
+  },
+
   // Izinkan Next.js Image component load dari domain eksternal
   images: {
     remotePatterns: [

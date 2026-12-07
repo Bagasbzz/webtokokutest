@@ -29,14 +29,17 @@ const store = globalThis.__webtokokuRateLimitStore || new Map<string, RateLimitE
 globalThis.__webtokokuRateLimitStore = store
 
 function getClientIp(request: Request) {
+  // Header yang ditulis platform (Vercel/Cloudflare) didahulukan; X-Forwarded-For bisa diisi klien.
+  const platformIp =
+    request.headers.get('x-vercel-forwarded-for') ||
+    request.headers.get('cf-connecting-ip') ||
+    request.headers.get('x-real-ip')
+  if (platformIp) return platformIp.split(',')[0]?.trim() || 'unknown'
+
   const forwardedFor = request.headers.get('x-forwarded-for')
   if (forwardedFor) return forwardedFor.split(',')[0]?.trim() || 'unknown'
 
-  return (
-    request.headers.get('x-real-ip') ||
-    request.headers.get('cf-connecting-ip') ||
-    'unknown'
-  )
+  return 'unknown'
 }
 
 function cleanupExpired(now: number) {

@@ -35,15 +35,23 @@ function youtubeEmbed(url: string) {
   return match ? `https://www.youtube.com/embed/${match[1]}` : ''
 }
 
+function isGoogleMapsHost(url: string) {
+  try {
+    const { hostname } = new URL(url)
+    return hostname === 'google.com' || hostname.endsWith('.google.com') || hostname === 'maps.app.goo.gl' || hostname === 'goo.gl'
+  } catch {
+    return false
+  }
+}
+
 function mapsEmbed(url: string) {
   const trimmed = sanitizeUrl(url, 'link')
   if (!trimmed) return ''
+  // Hanya iframe-kan URL Google; URL lain (mis. https://evil.tld/?output=embed) tidak boleh dibingkai.
+  if (!isGoogleMapsHost(trimmed)) return ''
   if (trimmed.includes('output=embed')) return trimmed
-  if (trimmed.includes('google.com/maps') && trimmed.includes('/maps/embed')) return trimmed
-  if (trimmed.includes('google.com/maps')) {
-    return `https://www.google.com/maps?q=${encodeURIComponent(trimmed)}&output=embed`
-  }
-  return ''
+  if (trimmed.includes('/maps/embed')) return trimmed
+  return `https://www.google.com/maps?q=${encodeURIComponent(trimmed)}&output=embed`
 }
 
 const DEFAULT_GALLERY_IMAGES: Record<TemplateTone, string[]> = {
