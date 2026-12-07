@@ -468,8 +468,6 @@ export default function OnboardingClient({ featureFlags }: { featureFlags: Recor
     try {
       const { data: { user } } = await supabase.auth.getUser()
       if (!user) throw new Error('Sesi habis, silakan login ulang')
-      const { data: seller } = await supabase.from('sellers').select('id').eq('user_id', user.id).single()
-      if (!seller) throw new Error('Data seller tidak ditemukan')
 
       if (!selectedVillage.code) throw new Error('Silakan pilih wilayah sampai Kelurahan/Desa')
 

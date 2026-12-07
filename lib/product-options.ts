@@ -9,7 +9,10 @@ export function normalizeOptionGroups(groups: ProductOptionGroup[]) {
           ...value,
           label: value.label.trim(),
           price_delta: Math.max(0, Number(value.price_delta || 0)),
-          stock: Math.max(0, Number(value.stock || 0)),
+          // Stok kosong = tidak dibatasi per pilihan (tetap dibatasi stok produk).
+          stock: value.stock === undefined || value.stock === null || String(value.stock) === ''
+            ? undefined
+            : Math.max(0, Math.floor(Number(value.stock) || 0)),
           weight_delta: Math.max(0, Number(value.weight_delta || 0)),
           color_hex: group.type === 'color' ? value.color_hex : undefined,
         }))

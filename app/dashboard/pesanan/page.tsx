@@ -150,71 +150,76 @@ export default function OrdersPage() {
       if (order.order_status === newStatus) return
 
       const supabaseClient = createClient()
+      const previousStatus = order.order_status
 
-      // Rollback stock if status changes to dibatalkan
-      if (newStatus === 'dibatalkan' && order.order_status !== 'dibatalkan') {
-        for (const item of order.items) {
-          if (!item.id || !item.quantity) continue
-          
-          const { data: success, error: rpcError } = await supabaseClient
-            .rpc('increment_product_stock_with_options', {
+      // Ganti status dulu, hanya kalau status di DB masih sama dengan yang terlihat di layar.
+      // Ini mencegah stok dikembalikan dua kali saat dibatalkan dari dua tab / klik ganda.
+      const { data: claimed, error: claimError } = await supabaseClient
+        .from('orders')
+        .update({ order_status: newStatus, updated_at: new Date().toISOString() })
+        .eq('id', orderId)
+        .eq('order_status', previousStatus)
+        .select('id')
+
+      if (claimError) {
+        toast.error('Gagal memperbarui status pesanan: ' + claimError.message)
+        return
+      }
+      if (!claimed || claimed.length === 0) {
+        toast.error('Status pesanan sudah berubah di tempat lain. Data dimuat ulang.')
+        loadOrders()
+        return
+      }
+
+      const revertStatus = async () => {
+        await supabaseClient
+          .from('orders')
+          .update({ order_status: previousStatus, updated_at: new Date().toISOString() })
+          .eq('id', orderId)
+          .eq('order_status', newStatus)
+      }
+
+      const applyStock = async (rpc: 'increment_product_stock_with_options' | 'decrement_product_stock_with_options', failMessage: (nama: string) => string) => {
+        const inverse = rpc === 'increment_product_stock_with_options'
+          ? 'decrement_product_stock_with_options'
+          : 'increment_product_stock_with_options'
+        const done: any[] = []
+        try {
+          for (const item of order.items) {
+            if (!item.id || !item.quantity) continue
+            const { data: success, error: rpcError } = await supabaseClient.rpc(rpc, {
               p_product_id: item.id,
               p_quantity: item.quantity,
               p_selected_option_ids: getSelectedOptionIds(item),
             })
-            
-          if (rpcError || !success) {
-            throw new Error(`Gagal mengembalikan stok untuk "${item.nama || 'produk'}"`)
+            if (rpcError || !success) throw new Error(failMessage(item.nama || 'produk'))
+            done.push(item)
           }
-        }
-      } 
-      // If status changes FROM dibatalkan to something else, we should re-deduct stock
-      else if (order.order_status === 'dibatalkan' && newStatus !== 'dibatalkan') {
-        const deductedItems: any[] = []
-        try {
-          for (const item of order.items) {
-            if (!item.id || !item.quantity) continue
-            
-            const { data: success, error: rpcError } = await supabaseClient
-              .rpc('decrement_product_stock_with_options', {
-                p_product_id: item.id,
-                p_quantity: item.quantity,
-                p_selected_option_ids: getSelectedOptionIds(item),
-              })
-              
-            if (rpcError || !success) {
-              throw new Error(`Stok untuk produk "${item.nama || 'produk'}" tidak mencukupi untuk memulihkan pesanan ini.`)
-            }
-            deductedItems.push(item)
-          }
-        } catch (err: any) {
-          // Rollback yang sudah dikurangi jika ada yang gagal
-          for (const item of deductedItems) {
-            const { error: rbErr } = await supabaseClient.rpc('increment_product_stock_with_options', {
+        } catch (err) {
+          for (const item of done) {
+            const { error: rbErr } = await supabaseClient.rpc(inverse, {
               p_product_id: item.id,
               p_quantity: item.quantity,
               p_selected_option_ids: getSelectedOptionIds(item),
             })
             if (rbErr) console.error('Gagal rollback stok:', rbErr)
           }
+          await revertStatus()
           throw err
         }
       }
 
-      const { error } = await supabaseClient
-        .from('orders')
-        .update({ order_status: newStatus, updated_at: new Date().toISOString() })
-        .eq('id', orderId)
-      
-      if (error) {
-        toast.error('Gagal memperbarui status pesanan: ' + error.message)
-        return
+      if (newStatus === 'dibatalkan') {
+        await applyStock('increment_product_stock_with_options', (nama) => `Gagal mengembalikan stok untuk "${nama}"`)
+      } else if (previousStatus === 'dibatalkan') {
+        await applyStock('decrement_product_stock_with_options', (nama) => `Stok untuk produk "${nama}" tidak mencukupi untuk memulihkan pesanan ini.`)
       }
-      
+
       // Refresh orders
       loadOrders()
       toast.success('Status pesanan berhasil diperbarui!')
     } catch (error: any) {
+      loadOrders()
       toast.error('Terjadi kesalahan sistem: ' + error.message)
     }
   }

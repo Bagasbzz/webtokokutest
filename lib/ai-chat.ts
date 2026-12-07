@@ -121,14 +121,27 @@ export async function logChatbotUsage(params: {
   }
 }
 
-async function isDailyQuotaExceeded(): Promise<boolean> {
-  const limit = Number(process.env.AI_DAILY_LIMIT)
-  if (!limit || Number.isNaN(limit) || limit <= 0) return false
+async function isDailyQuotaExceeded(storeId: string): Promise<boolean> {
+  const globalLimit = Number(process.env.AI_DAILY_LIMIT)
+  // Batas per toko supaya satu toko (atau bot yang spam satu toko) tidak menghabiskan kuota semua toko.
+  const perStoreLimit = Number(process.env.AI_DAILY_LIMIT_PER_STORE || 200)
 
   try {
     const admin = createAdminClient()
     const todayStart = new Date()
     todayStart.setHours(0, 0, 0, 0)
+
+    if (perStoreLimit > 0) {
+      const { count } = await admin
+        .from('chatbot_api_usage_logs')
+        .select('id', { count: 'exact', head: true })
+        .eq('status', 'success')
+        .eq('store_id', storeId)
+        .gte('created_at', todayStart.toISOString())
+      if ((count || 0) >= perStoreLimit) return true
+    }
+
+    if (!globalLimit || Number.isNaN(globalLimit) || globalLimit <= 0) return false
 
     const { count } = await admin
       .from('chatbot_api_usage_logs')
@@ -136,7 +149,7 @@ async function isDailyQuotaExceeded(): Promise<boolean> {
       .eq('status', 'success')
       .gte('created_at', todayStart.toISOString())
 
-    return (count || 0) >= limit
+    return (count || 0) >= globalLimit
   } catch {
     return false
   }
@@ -267,7 +280,7 @@ export async function callChatbot(params: {
   const config = getProviderConfig()
   if (!config.apiKey) return fallbackReply(params.waNumber)
 
-  if (await isDailyQuotaExceeded()) {
+  if (await isDailyQuotaExceeded(params.storeId)) {
     await logChatbotUsage({ storeId: params.storeId, status: 'skipped_quota' })
     return fallbackReply(params.waNumber)
   }

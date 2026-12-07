@@ -31,7 +31,10 @@ export async function POST(request: NextRequest) {
 
     const supabase = createClient(supabaseUrl, supabaseServiceKey)
 
-    const formData = await request.formData()
+    const formData = await request.formData().catch(() => null)
+    if (!formData) {
+      return NextResponse.json({ error: 'Format upload tidak valid' }, { status: 400 })
+    }
     const file = formData.get('file') as File
     const storeId = formData.get('store_id') as string
     const orderCode = formData.get('order_code') as string
@@ -53,7 +56,7 @@ export async function POST(request: NextRequest) {
 
     const { data: order, error: orderError } = await supabase
       .from('orders')
-      .select('id, order_code, store_id, customer_whatsapp, bukti_url, bukti_storage_path')
+      .select('id, order_code, store_id, customer_whatsapp, bukti_url, bukti_storage_path, order_status')
       .eq('order_code', orderCode)
       .eq('store_id', storeId)
       .single()
@@ -69,6 +72,13 @@ export async function POST(request: NextRequest) {
       return NextResponse.json(
         { error: 'Order tidak cocok dengan nomor WhatsApp pembeli' },
         { status: 403 }
+      )
+    }
+
+    if (order.order_status === 'dibatalkan') {
+      return NextResponse.json(
+        { error: 'Pesanan ini sudah dibatalkan. Hubungi penjual lewat WhatsApp.' },
+        { status: 409 }
       )
     }
 
@@ -124,6 +134,7 @@ export async function POST(request: NextRequest) {
       })
       .eq('id', order.id)
       .is('bukti_storage_path', null)
+      .neq('order_status', 'dibatalkan')
 
     if (updateError) {
       console.error('Order proof update error:', updateError)

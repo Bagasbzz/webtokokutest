@@ -15,16 +15,19 @@ export default function UpdatePasswordPage() {
   const [isLoading, setIsLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [success, setSuccess] = useState(false);
+  const [linkInvalid, setLinkInvalid] = useState(false);
   const router = useRouter();
   const supabase = createClient();
 
   useEffect(() => {
-    // Halaman ini biasanya dibuka dari link reset password Supabase.
+    // Halaman ini dibuka dari link reset password Supabase (PKCE ?code=... atau hash token).
     async function checkSession() {
-      const { data: { session } } = await supabase.auth.getSession();
-      if (!session) {
-        // setError('Sesi tidak valid atau telah berakhir. Silakan minta link reset password baru.');
+      const code = new URLSearchParams(window.location.search).get('code');
+      if (code) {
+        await supabase.auth.exchangeCodeForSession(code).catch(() => null);
       }
+      const { data: { session } } = await supabase.auth.getSession();
+      if (!session) setLinkInvalid(true);
     }
     checkSession();
   }, [supabase]);
@@ -52,7 +55,11 @@ export default function UpdatePasswordPage() {
       });
 
       if (updateError) {
-        setError(updateError.message);
+        if (/session/i.test(updateError.message)) {
+          setLinkInvalid(true);
+        } else {
+          setError(updateError.message);
+        }
       } else {
         setSuccess(true);
         setTimeout(() => {
@@ -84,6 +91,12 @@ export default function UpdatePasswordPage() {
         <p className={styles.subtitle}>Masukkan password baru Anda</p>
 
         {error && <div className={styles.error}>{error}</div>}
+        {linkInvalid && (
+          <div className={styles.error}>
+            Link reset password tidak valid atau sudah kedaluwarsa (atau dibuka di browser lain).{' '}
+            <a href="/auth/forgot-password" style={{ textDecoration: 'underline', fontWeight: 600 }}>Minta link baru</a>
+          </div>
+        )}
 
         <form className={styles.form} onSubmit={handleSubmit}>
           <div className={styles.inputGroup}>

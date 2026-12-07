@@ -56,14 +56,31 @@ export async function POST(request: Request) {
       return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
     }
 
-    // 2. Get Seller ID
-    const { data: seller, error: sellerErr } = await supabase
+    // 2. Get Seller ID (buat profil dari metadata pendaftaran kalau dulu gagal tersimpan)
+    const adminClient = createAdminClient();
+    let { data: seller } = await adminClient
       .from('sellers')
       .select('id')
       .eq('user_id', user.id)
-      .single();
+      .limit(1)
+      .maybeSingle();
 
-    if (sellerErr || !seller) {
+    if (!seller) {
+      const meta = (user.user_metadata || {}) as { nama_lengkap?: string; no_wa?: string };
+      const { data: created } = await adminClient
+        .from('sellers')
+        .insert({
+          user_id: user.id,
+          email: user.email,
+          nama_lengkap: sanitizePlainText(meta.nama_lengkap || body.nama_toko || user.email || 'Seller'),
+          no_wa: meta.no_wa || body.no_wa || '',
+        })
+        .select('id')
+        .single();
+      seller = created;
+    }
+
+    if (!seller) {
       return NextResponse.json({ error: 'Data seller tidak ditemukan' }, { status: 404 });
     }
 
@@ -84,8 +101,6 @@ export async function POST(request: Request) {
     if (Array.isArray(products) && products.length > FREE_PLAN_LIMITS.products) {
       return NextResponse.json({ error: `Maksimal ${FREE_PLAN_LIMITS.products} produk awal` }, { status: 400 });
     }
-
-    const adminClient = createAdminClient();
 
     const { data: ownedStore } = await adminClient
       .from('stores')

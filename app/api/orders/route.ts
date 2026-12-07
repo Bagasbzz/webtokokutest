@@ -60,7 +60,7 @@ function resolveProductOptions(dbProduct: any, item: any) {
   const quantityByAddonId = new Map<string, number>()
   addonSelections.forEach((selection: any) => {
     const id = String(selection?.id || '').trim()
-    const quantity = Math.max(0, Number(selection?.quantity || 0))
+    const quantity = Math.max(0, Math.floor(Number(selection?.quantity || 0)))
     if (id && quantity > 0) quantityByAddonId.set(id, quantity)
   })
   asArray(item.addon_ids).forEach((id) => {
@@ -224,7 +224,7 @@ export async function POST(request: NextRequest) {
   })
   if (!limited.ok) return rateLimitResponse(limited)
 
-  const { store_id, customer, cart, shipping, bukti_url, payment_method } = await request.json()
+  const { store_id, customer, cart, shipping, payment_method } = await request.json()
 
   // 1. Validasi input dasar
   if (!store_id || !customer || !cart || cart.length === 0) {
@@ -299,9 +299,9 @@ export async function POST(request: NextRequest) {
         throw new Error(`Produk "${dbProduct.nama}" tidak termasuk toko ini`)
       }
       
-      // Validasi: Quantity harus > 0
-      if (item.quantity <= 0) {
-        throw new Error(`Quantity untuk "${dbProduct.nama}" harus lebih dari 0`)
+      // Validasi: Quantity harus bilangan bulat > 0
+      if (!Number.isInteger(item.quantity) || item.quantity <= 0 || item.quantity > 999) {
+        throw new Error(`Jumlah untuk "${dbProduct.nama}" tidak valid`)
       }
       
       // Validasi: Stok harus cukup
@@ -316,7 +316,9 @@ export async function POST(request: NextRequest) {
       const safeWeight = (dbProduct.berat_gram || 0) + optionSummary.weightDelta
 
       safeCart.push({
-        ...item,
+        id: item.id,
+        quantity: item.quantity,
+        variant_id: item.variant_id ? String(item.variant_id).slice(0, 500) : null,
         nama: safeName,
         harga: safePrice,
         berat_gram: safeWeight,
@@ -404,10 +406,11 @@ export async function POST(request: NextRequest) {
         shipping_etd,
         total,
         payment_method: payment_method || 'manual_whatsapp',
-        payment_status: bukti_url ? 'menunggu_konfirmasi' : 'pending',
+        // Bukti bayar hanya lewat /api/upload/payment-proof (tervalidasi); URL dari checkout diabaikan.
+        payment_status: 'pending',
         order_status: 'menunggu_konfirmasi',
-        bukti_url: bukti_url || null,
-        bukti_uploaded_at: bukti_url ? new Date().toISOString() : null,
+        bukti_url: null,
+        bukti_uploaded_at: null,
       })
       .select('id, order_code')
       .single()

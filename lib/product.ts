@@ -405,6 +405,15 @@ export async function deleteProductCategory(id: string): Promise<void> {
     console.error('Error deleting product category:', error)
     throw new Error('Gagal menghapus kategori')
   }
+
+  const { error: detachError } = await supabase
+    .from('products')
+    .update({ category_id: null, kategori: null })
+    .eq('category_id', id)
+
+  if (detachError) {
+    console.error('Error detaching products from category:', detachError)
+  }
 }
 
 export async function assignProductsToCategory(storeId: string, categoryName: string | null, categoryId: string | null, productIds: string[]): Promise<void> {

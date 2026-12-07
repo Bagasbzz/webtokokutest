@@ -16,18 +16,18 @@ export function BazzFeatures({ customizations, previewMode }: BazzFeaturesProps)
   const feat1Title = customizations?.['features.feat1_title'] || 'Produk jelas'
   const feat1Desc = customizations?.['features.feat1_desc'] || 'Kategori, harga, stok, dan catatan pemakaian ditulis ringkas supaya pembeli tidak menebak-nebak.'
   
-  const feat2Title = customizations?.['features.feat3_title'] || 'Tanya admin'
-  const feat2Desc = customizations?.['features.feat3_desc'] || 'Pembeli bisa cek kecocokan produk dan ketersediaan lewat WhatsApp sebelum order.'
+  const feat2Title = customizations?.['features.feat2_title'] || 'Tanya admin'
+  const feat2Desc = customizations?.['features.feat2_desc'] || 'Pembeli bisa cek kecocokan produk dan ketersediaan lewat WhatsApp sebelum order.'
 
-  const feat3Title = customizations?.['features.feat2_title'] || 'Info pengiriman'
-  const feat3Desc = customizations?.['features.feat2_desc'] || 'Tambahkan area layanan, estimasi kirim, dan catatan khusus untuk produk tertentu.'
+  const feat3Title = customizations?.['features.feat3_title'] || 'Info pengiriman'
+  const feat3Desc = customizations?.['features.feat3_desc'] || 'Tambahkan area layanan, estimasi kirim, dan catatan khusus untuk produk tertentu.'
 
   if (!visible) return null
 
   const features = [
     { num: '01', title: feat1Title, desc: feat1Desc, keyTitle: 'features.feat1_title', keyDesc: 'features.feat1_desc' },
-    { num: '02', title: feat2Title, desc: feat2Desc, keyTitle: 'features.feat3_title', keyDesc: 'features.feat3_desc' },
-    { num: '03', title: feat3Title, desc: feat3Desc, keyTitle: 'features.feat2_title', keyDesc: 'features.feat2_desc' },
+    { num: '02', title: feat2Title, desc: feat2Desc, keyTitle: 'features.feat2_title', keyDesc: 'features.feat2_desc' },
+    { num: '03', title: feat3Title, desc: feat3Desc, keyTitle: 'features.feat3_title', keyDesc: 'features.feat3_desc' },
   ]
 
   return (

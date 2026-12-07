@@ -163,7 +163,7 @@ export default function ProdukPage() {
     try {
       await deleteProduct(id)
       setProducts(prev => prev.filter(p => p.id !== id))
-      toast.success('Produk berhasil dihapus permanen.')
+      toast.success('Produk berhasil dihapus.')
     } catch (error) {
       toast.error('Gagal menghapus produk. Silakan coba lagi.')
     }

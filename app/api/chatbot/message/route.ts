@@ -78,10 +78,10 @@ export async function POST(request: NextRequest) {
     .from('chatbot_messages')
     .select('role, content')
     .eq('conversation_id', conversation.id)
-    .order('created_at', { ascending: true })
+    .order('created_at', { ascending: false })
     .limit(20)
 
-  const history: ChatMessage[] = (historyRows || []).map((row: any) => ({
+  const history: ChatMessage[] = (historyRows || []).reverse().map((row: any) => ({
     role: row.role,
     content: row.content,
   }))

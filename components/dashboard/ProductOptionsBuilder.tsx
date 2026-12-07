@@ -30,7 +30,7 @@ function emptyValue(): ProductOptionValue {
     id: makeId('opt'),
     label: '',
     price_delta: 0,
-    stock: 0,
+    stock: undefined,
     weight_delta: 0,
   }
 }
@@ -198,9 +198,12 @@ export function ProductOptionsBuilder({
                     <input
                       className={styles.input}
                       inputMode="numeric"
-                      value={value.stock || ''}
-                      onChange={event => updateValue(group.id, value.id, { stock: toNumber(event.target.value) })}
-                      placeholder="0"
+                      value={value.stock ?? ''}
+                      onChange={event => {
+                        const raw = event.target.value.replace(/\D/g, '')
+                        updateValue(group.id, value.id, { stock: raw === '' ? undefined : Number(raw) })
+                      }}
+                      placeholder="Ikut stok produk"
                     />
                   </div>
                   <div className={styles.field}>

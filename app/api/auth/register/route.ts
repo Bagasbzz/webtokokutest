@@ -1,5 +1,7 @@
 import { NextResponse } from 'next/server';
 import { createClient } from '@/lib/supabase/server';
+import { createAdminClient } from '@/lib/supabase/admin';
+import { sanitizePlainText } from '@/lib/customization-security';
 import { validatePassword, validateEmail, validatePhoneNumber } from '@/lib/auth-validation';
 import { verifyTurnstileToken } from '@/lib/turnstile';
 import { isFeatureEnabled } from '@/lib/feature-flags';
@@ -45,25 +47,33 @@ export async function POST(request: Request) {
     }
 
     const supabase = createClient();
+    const cleanName = sanitizePlainText(nama_lengkap).slice(0, 100);
 
     // 3. Register with Supabase Auth
     const { data, error: signUpError } = await supabase.auth.signUp({
       email,
       password,
+      options: { data: { nama_lengkap: cleanName, no_wa } },
     });
 
     if (signUpError) {
       return NextResponse.json({ error: signUpError.message }, { status: signUpError.status || 400 });
     }
 
-    // 4. Insert into sellers table
+    // Supabase mengembalikan user tanpa identity kalau email sudah terdaftar (saat konfirmasi email aktif).
+    if (data.user && Array.isArray(data.user.identities) && data.user.identities.length === 0) {
+      return NextResponse.json({ error: 'Email sudah terdaftar. Silakan masuk atau reset password.' }, { status: 409 });
+    }
+
+    // 4. Insert into sellers table. Pakai service role: saat konfirmasi email aktif belum ada sesi,
+    //    sehingga insert lewat sesi user ditolak RLS.
     if (data.user) {
-      const { error: insertError } = await supabase
+      const { error: insertError } = await createAdminClient()
         .from('sellers')
         .insert({
           user_id: data.user.id,
           email: email,
-          nama_lengkap: nama_lengkap,
+          nama_lengkap: cleanName,
           no_wa: no_wa,
         });
 
