@@ -12,13 +12,8 @@ export async function adminGuard() {
     redirect('/auth/login')
   }
 
-  if (!check.seller) {
-    if (check.user.email === 'bagasphensell@gmail.com') redirect('/onboarding')
-    redirect('/dashboard')
-  }
-
   if (!check.isAdmin) {
-    redirect('/dashboard')
+    redirect(check.seller ? '/dashboard' : '/onboarding')
   }
 
   return { user: check.user, seller: check.seller, platformAdmin: check.platformAdmin }

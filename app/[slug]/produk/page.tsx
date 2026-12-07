@@ -19,7 +19,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const description = category
     ? `Lihat semua produk ${category.toLowerCase()} dari ${store.nama_toko} dan pesan langsung lewat WhatsApp.`
     : `Lihat katalog produk lengkap dari ${store.nama_toko} dan pesan langsung lewat WhatsApp.`
-  const canonical = `${getStorefrontUrl(store.slug)}/produk`
+  const canonical = getStorefrontUrl(store.slug, '/produk')
 
   return {
     title,

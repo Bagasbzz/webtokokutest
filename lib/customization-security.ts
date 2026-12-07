@@ -8,7 +8,6 @@ const BLOCKED_HTML_BLOCKS =
   /<\s*(script|style|iframe|object|embed|form|svg|math|meta|link|base|template)[^>]*>[\s\S]*?<\s*\/\s*\1\s*>/gi
 const BLOCKED_HTML_TAGS =
   /<\s*\/?\s*(script|style|iframe|object|embed|form|svg|math|meta|link|base|template)[^>]*\/?\s*>/gi
-const ANY_HTML_TAG = /<\s*(\/?)\s*([a-z][a-z0-9-]*)(?:\s[^>]*)?(\/?)\s*>/gi
 
 const SAFE_COLOR =
   /^(#[0-9a-f]{3,8}|rgb\(\s*(?:\d{1,3}\s*,\s*){2}\d{1,3}\s*\)|rgba\(\s*(?:\d{1,3}\s*,\s*){3}(?:0|1|0?\.\d+)\s*\)|hsl\(\s*\d{1,3}\s*,\s*\d{1,3}%\s*,\s*\d{1,3}%\s*\)|hsla\(\s*\d{1,3}\s*,\s*\d{1,3}%\s*,\s*\d{1,3}%\s*,\s*(?:0|1|0?\.\d+)\s*\))$/i
@@ -50,20 +49,35 @@ export function stripDangerousHtmlBlocks(input: string) {
     .replace(/<!--[\s\S]*?-->/g, '')
 }
 
+const TAG_LIKE_TOKEN = /<(?=[a-z\/!?])[^>]*>?/gi
+
 export function sanitizePlainText(input: unknown) {
-  return stripDangerousHtmlBlocks(trimValue(input))
-    .replace(ANY_HTML_TAG, '')
-    .replace(/\s+\n/g, '\n')
+  let text = stripDangerousHtmlBlocks(trimValue(input))
+  for (let previous = ''; previous !== text; ) {
+    previous = text
+    text = text.replace(TAG_LIKE_TOKEN, '')
+  }
+  return text.replace(/\s+\n/g, '\n')
 }
+
+const RICH_TAG_SHAPE = /^<\s*(\/?)\s*([a-z][a-z0-9]*)\s*\/?\s*>$/i
 
 export function sanitizeRichHtml(input: unknown) {
   const cleaned = stripDangerousHtmlBlocks(trimValue(input))
-  return cleaned.replace(ANY_HTML_TAG, (match, closeSlash, tagName) => {
-    const tag = String(tagName).toLowerCase()
+  const withAllowedTags = cleaned.replace(TAG_LIKE_TOKEN, (token) => {
+    // Hanya tag polos tanpa atribut yang lolos; semua bentuk lain (termasuk <img/src=..>) dibuang.
+    const match = RICH_TAG_SHAPE.exec(token)
+    if (!match) return ''
+    const tag = match[2].toLowerCase()
     if (!ALLOWED_RICH_TAGS.has(tag)) return ''
-    if (tag === 'br') return '<br>'
-    return closeSlash ? `</${tag}>` : `<${tag}>`
+    if (tag === 'br') return '\u0001br\u0002'
+    return match[1] ? `\u0001/${tag}\u0002` : `\u0001${tag}\u0002`
   })
+  return withAllowedTags
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;')
+    .replace(/\u0001/g, '<')
+    .replace(/\u0002/g, '>')
 }
 
 export function sanitizeUrl(input: unknown, type: EditableElementType = 'link') {

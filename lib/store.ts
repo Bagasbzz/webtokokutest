@@ -21,7 +21,13 @@ export async function getMyStore() {
   if (!user) return null
   const { data: seller } = await supabase.from('sellers').select('id').eq('user_id', user.id).single()
   if (!seller) return null
-  const { data: store } = await supabase.from('stores').select('*').eq('seller_id', seller.id).single()
+  const { data: store } = await supabase
+    .from('stores')
+    .select('*')
+    .eq('seller_id', seller.id)
+    .order('created_at', { ascending: true })
+    .limit(1)
+    .maybeSingle()
   return store
 }
 

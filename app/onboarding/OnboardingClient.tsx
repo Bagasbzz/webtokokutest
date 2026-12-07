@@ -313,6 +313,7 @@ export default function OnboardingClient({ featureFlags }: { featureFlags: Recor
   const [mapUrl, setMapUrl] = useState('')
   
   const [slugStatus, setSlugStatus] = useState<'idle'|'checking'|'available'|'taken'>('idle')
+  const [slugMessage, setSlugMessage] = useState('')
 
   // Step 2
   const [template, setTemplate] = useState<TemplateId>('butik')
@@ -327,7 +328,7 @@ export default function OnboardingClient({ featureFlags }: { featureFlags: Recor
   const [draftProducts, setDraftProducts] = useState<DraftProduct[]>([])
 
 
-  const generateSlug = (s: string) => s.toLowerCase().trim().replace(/[^a-z0-9\s-]/g, '').replace(/\s+/g, '-').replace(/-+/g, '-').slice(0, 30)
+  const generateSlug = (s: string) => s.toLowerCase().trim().replace(/[^a-z0-9\s-]/g, '').replace(/\s+/g, '-').replace(/-+/g, '-').replace(/^-+/, '').slice(0, 30)
   const formatNoWA = (s: string) => { const d = s.replace(/\D/g, ''); return d.startsWith('0') ? '62' + d.slice(1) : d.startsWith('62') ? d : '62' + d }
   const storefrontHost = slug ? getStorefrontDisplayHost(slug) : 'nama-toko.webtokoku.com'
 
@@ -337,11 +338,17 @@ export default function OnboardingClient({ featureFlags }: { featureFlags: Recor
     if (!slug || slug.length < 3) { setSlugStatus('idle'); return }
     const t = setTimeout(async () => {
       setSlugStatus('checking')
-      const { data } = await supabase.from('stores').select('id').eq('slug', slug).maybeSingle()
-      setSlugStatus(data ? 'taken' : 'available')
+      try {
+        const res = await fetch(`/api/stores/onboarding?slug=${encodeURIComponent(slug)}`)
+        const json = await res.json()
+        setSlugMessage(json?.reason || '')
+        setSlugStatus(json?.available ? 'available' : 'taken')
+      } catch {
+        setSlugStatus('idle')
+      }
     }, 500)
     return () => clearTimeout(t)
-  }, [slug, supabase])
+  }, [slug])
 
   // Fetch regions
   useEffect(() => {
@@ -471,7 +478,7 @@ export default function OnboardingClient({ featureFlags }: { featureFlags: Recor
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
           nama_toko: namaToko,
-          slug,
+          slug: slug.replace(/-+$/, ''),
           deskripsi: deskripsi || null,
           template,
           no_wa: formatNoWA(noWa),
@@ -500,6 +507,10 @@ export default function OnboardingClient({ featureFlags }: { featureFlags: Recor
       })
 
       const result = await res.json()
+      if (res.status === 409 && result.code === 'STORE_EXISTS') {
+        router.push('/dashboard')
+        return
+      }
       if (!res.ok) throw new Error(result.error || 'Gagal membuat toko')
 
       router.push('/dashboard')
@@ -565,7 +576,7 @@ export default function OnboardingClient({ featureFlags }: { featureFlags: Recor
                 <p className={`${styles.slugStatus} ${styles[slugStatus]}`}>
                   {slugStatus === 'checking' && <><Loader2 size={12} /> Mengecek URL...</>}
                   {slugStatus === 'available' && <><CheckCircle size={12} /> URL tersedia</>}
-                  {slugStatus === 'taken' && <><XCircle size={12} /> URL sudah dipakai</>}
+                  {slugStatus === 'taken' && <><XCircle size={12} /> {slugMessage || 'URL sudah dipakai'}</>}
                 </p>
               )}
             </div>

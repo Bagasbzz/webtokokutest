@@ -2,6 +2,10 @@ import { NextResponse } from 'next/server';
 import { createClient } from '@/lib/supabase/server';
 import { createAdminClient } from '@/lib/supabase/admin';
 import { validatePhoneNumber } from '@/lib/auth-validation';
+import { validateStoreSlug } from '@/lib/domains';
+import { checkRateLimit, rateLimitResponse } from '@/lib/rate-limit';
+import { FREE_PLAN_LIMITS } from '@/lib/plan';
+import { TEMPLATE_EDITABLES } from '@/lib/template-editables';
 import {
   sanitizeFontValue,
   sanitizePlainText,
@@ -21,6 +25,18 @@ function slugifyCategory(value: string) {
     .toLowerCase()
     .replace(/[^a-z0-9]+/g, '-')
     .replace(/^-+|-+$/g, '')
+}
+
+export async function GET(request: Request) {
+  const limited = checkRateLimit(request, { key: 'onboarding:slug-check', limit: 60, windowMs: 60 * 1000 });
+  if (!limited.ok) return rateLimitResponse(limited);
+
+  const slug = (new URL(request.url).searchParams.get('slug') || '').trim().toLowerCase().replace(/-+$/, '');
+  const slugError = validateStoreSlug(slug);
+  if (slugError) return NextResponse.json({ available: false, reason: slugError });
+
+  const { data } = await createAdminClient().from('stores').select('id').eq('slug', slug).maybeSingle();
+  return NextResponse.json({ available: !data, reason: data ? 'URL sudah dipakai' : '' });
 }
 
 export async function POST(request: Request) {
@@ -55,6 +71,33 @@ export async function POST(request: Request) {
       return NextResponse.json({ error: 'Data toko belum lengkap' }, { status: 400 });
     }
 
+    const normalizedSlug = String(slug).trim().toLowerCase();
+    const slugError = validateStoreSlug(normalizedSlug);
+    if (slugError) {
+      return NextResponse.json({ error: slugError }, { status: 400 });
+    }
+
+    if (!TEMPLATE_EDITABLES[template]) {
+      return NextResponse.json({ error: 'Template tidak dikenal' }, { status: 400 });
+    }
+
+    if (Array.isArray(products) && products.length > FREE_PLAN_LIMITS.products) {
+      return NextResponse.json({ error: `Maksimal ${FREE_PLAN_LIMITS.products} produk awal` }, { status: 400 });
+    }
+
+    const adminClient = createAdminClient();
+
+    const { data: ownedStore } = await adminClient
+      .from('stores')
+      .select('id')
+      .eq('seller_id', seller.id)
+      .limit(1)
+      .maybeSingle();
+
+    if (ownedStore) {
+      return NextResponse.json({ error: 'Akun ini sudah memiliki toko. Buka dashboard untuk mengelolanya.', code: 'STORE_EXISTS' }, { status: 409 });
+    }
+
     const phoneValidation = validatePhoneNumber(no_wa);
     if (!phoneValidation.isValid) {
       return NextResponse.json({ error: phoneValidation.message }, { status: 400 });
@@ -68,10 +111,11 @@ export async function POST(request: Request) {
       return NextResponse.json({ error: 'Alamat toko wajib diisi lengkap untuk kebutuhan hitung ongkir otomatis' }, { status: 400 });
     }
 
-    const { data: existingStore } = await supabase
+    // Pakai service role: slug milik toko yang belum publish tidak terlihat lewat RLS sesi seller.
+    const { data: existingStore } = await adminClient
       .from('stores')
       .select('id')
-      .eq('slug', slug)
+      .eq('slug', normalizedSlug)
       .maybeSingle();
 
     if (existingStore) {
@@ -92,7 +136,7 @@ export async function POST(request: Request) {
 
     const sanitizedStorePayload = {
       nama_toko: sanitizePlainText(nama_toko),
-      slug,
+      slug: normalizedSlug,
       deskripsi: sanitizePlainText(deskripsi) || null,
       business_category: sanitizePlainText(business_category) || null,
       hero_title: sanitizePlainText(hero_title),
@@ -123,7 +167,6 @@ export async function POST(request: Request) {
     // Insert pakai service role: trigger DB memaksa moderation_status = 'pending_review'
     // untuk insert non-service-role, jadi hasil moderateContent() di atas tidak pernah
     // benar-benar tersimpan kalau pakai client sesi biasa.
-    const adminClient = createAdminClient();
 
     // 3. Create Store
     const { data: store, error: storeErr } = await adminClient
@@ -150,7 +193,14 @@ export async function POST(request: Request) {
       .single();
 
     if (storeErr) {
-      return NextResponse.json({ error: storeErr.message }, { status: 400 });
+      if (storeErr.code === '23505') {
+        const message = storeErr.message.includes('seller')
+          ? 'Akun ini sudah memiliki toko. Buka dashboard untuk mengelolanya.'
+          : 'URL toko sudah dipakai. Silakan gunakan URL lain.'
+        return NextResponse.json({ error: message }, { status: 409 });
+      }
+      console.error('Onboarding store insert error:', storeErr);
+      return NextResponse.json({ error: 'Gagal membuat toko, coba lagi.' }, { status: 400 });
     }
 
     // 4. Save Store Address (opsional — skip kalau tidak ada village_code)
@@ -225,7 +275,7 @@ export async function POST(request: Request) {
             return {
             store_id: store.id,
             nama: sanitizePlainText(p.nama),
-            harga: parseInt(p.harga) || 0,
+            harga: Math.max(0, parseInt(p.harga) || 0),
             foto_url: sanitizeUrl(p.foto_url, 'image') || null,
             kategori: sanitizePlainText(p.kategori) || null,
             category_id: p.kategori ? categoryBySlug.get(slugifyCategory(p.kategori)) || null : null,
@@ -238,8 +288,8 @@ export async function POST(request: Request) {
             homepage_rank: Number(p.homepage_rank ?? i),
             badge_label: sanitizePlainText(p.badge_label) || null,
             compare_at_price: Number(p.compare_at_price || 0) || null,
-            stok: Number(p.stok || 0),
-            berat_gram: Number(p.berat_gram || 0),
+            stok: Math.max(0, Math.floor(Number(p.stok) || 0)),
+            berat_gram: Math.max(0, Math.floor(Number(p.berat_gram) || 0)),
             deskripsi: sanitizePlainText(p.deskripsi) || null,
             urutan: i,
             ...moderationPatch(productModeration),

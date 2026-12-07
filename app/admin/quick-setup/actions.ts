@@ -1,6 +1,7 @@
 'use server'
 
 import { createAdminClient } from '@/lib/supabase/admin'
+import { isPlatformAdmin } from '@/lib/admin-access'
 import { revalidatePath } from 'next/cache'
 
 export interface QuickSetupResult {
@@ -129,6 +130,10 @@ function makeProducts(template: string): any[] {
 }
 
 export async function quickSetupStore(formData: FormData): Promise<QuickSetupResult> {
+  if (!(await isPlatformAdmin())) {
+    return { success: false, error: 'Akses ditolak.' }
+  }
+
   const supabase = createAdminClient()
 
   const email = formData.get('email') as string
