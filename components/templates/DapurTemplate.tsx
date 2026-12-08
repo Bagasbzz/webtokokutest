@@ -105,7 +105,7 @@ export function DapurTemplate({ store, products, customizations, previewMode, ca
           )}
           <div style={{ display: 'flex', flexDirection: 'column' }}>
             <span style={{ fontSize: '20px', fontWeight: 800, fontFamily: 'var(--font-heading)' }}>{store.nama_toko}</span>
-            <span style={{ fontSize: '9px', fontFamily: 'var(--font-body)', fontWeight: 600, textTransform: 'uppercase', color: 'var(--accent)', letterSpacing: '1.5px', marginTop: '2px', lineHeight: '1' }}>
+            <span style={{ fontSize: '10px', fontFamily: 'var(--font-body)', fontWeight: 600, textTransform: 'uppercase', color: 'var(--accent)', letterSpacing: '1.5px', marginTop: '2px', lineHeight: '1' }}>
               {store.kota ? `Dari ${store.kota}` : 'Cita Rasa Nusantara'}
             </span>
           </div>

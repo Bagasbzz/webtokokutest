@@ -94,20 +94,20 @@ export function ButikCatalog({ products, storeSlug, accentColor = '#C5A059' }: B
                 {/* Minimalist Top Badges */}
                 <div className="absolute top-2 left-2 right-2 md:top-3 md:left-3 md:right-3 flex justify-between items-start pointer-events-none">
                   {product.badge_label ? (
-                    <span className="bg-[#0A0A0A]/90 backdrop-blur-md px-1.5 py-0.5 md:px-2.5 md:py-1 text-[7px] md:text-[8px] font-semibold uppercase tracking-[0.2em] text-white border border-white/10">
+                    <span className="bg-[#0A0A0A]/90 backdrop-blur-md px-1.5 py-0.5 md:px-2.5 md:py-1 text-[10px] font-semibold uppercase tracking-[0.12em] md:tracking-[0.18em] text-white border border-white/10">
                       {product.badge_label}
                     </span>
                   ) : <span></span>}
 
                   {hasDiscount && (
-                    <span className="bg-[var(--color-primary,#C5A059)] px-1.5 py-0.5 md:px-2.5 md:py-1 text-[7px] md:text-[8px] font-semibold uppercase tracking-[0.2em] text-white">
+                    <span className="bg-[var(--color-primary,#C5A059)] px-1.5 py-0.5 md:px-2.5 md:py-1 text-[10px] font-semibold uppercase tracking-[0.12em] md:tracking-[0.18em] text-white">
                       -{discountPercent}% OFF
                     </span>
                   )}
                 </div>
 
                 {product.show_category !== false && product.kategori && (
-                  <span className="absolute left-2 bottom-2 md:left-3 md:bottom-3 bg-[#0A0A0A]/60 backdrop-blur-sm border border-white/10 px-1.5 py-0.5 text-[7px] md:text-[8px] font-medium uppercase tracking-[0.18em] text-white/80">
+                  <span className="absolute left-2 bottom-2 md:left-3 md:bottom-3 bg-[#0A0A0A]/60 backdrop-blur-sm border border-white/10 px-1.5 py-0.5 text-[10px] font-medium uppercase tracking-[0.12em] md:tracking-[0.16em] text-white/80">
                     {product.kategori}
                   </span>
                 )}
@@ -122,7 +122,7 @@ export function ButikCatalog({ products, storeSlug, accentColor = '#C5A059' }: B
                   Rp {product.harga.toLocaleString('id-ID')}
                 </p>
                 {hasDiscount && (
-                  <span className="text-[9px] md:text-[10px] text-white/40 line-through tracking-wider">
+                  <span className="text-[11px] text-white/50 line-through tracking-wider">
                     Rp {product.compare_at_price!.toLocaleString('id-ID')}
                   </span>
                 )}

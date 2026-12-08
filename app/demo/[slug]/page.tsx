@@ -480,26 +480,30 @@ export default function DemoPage({ params }: { params: { slug: string } }) {
     <>
       {/* Demo Warning Banner */}
       {!cleanPreview && <div style={{
-        position: 'sticky',
-        top: 0,
-        left: 0,
-        width: '100%',
+        // Fixed di kiri bawah: banner sticky di atas menutupi navbar fixed milik template,
+        // sedangkan tombol keranjang/chat ada di kanan bawah.
+        position: 'fixed',
+        bottom: '16px',
+        left: '16px',
+        maxWidth: 'calc(100% - 104px)',
         background: 'linear-gradient(90deg, #F59E0B 0%, #D97706 100%)',
         color: '#FFFFFF',
-        textAlign: 'center',
-        padding: '10px 20px',
-        fontSize: '13px',
+        textAlign: 'left',
+        padding: '8px 12px',
+        borderRadius: '14px',
+        fontSize: '12px',
+        lineHeight: 1.35,
         fontWeight: '600',
         zIndex: 99999,
-        boxShadow: '0 2px 10px rgba(0,0,0,0.1)',
+        boxShadow: '0 6px 20px rgba(0,0,0,0.18)',
         fontFamily: 'system-ui, -apple-system, BlinkMacSystemFont, sans-serif',
         display: 'flex',
         alignItems: 'center',
-        justifyContent: 'center',
-        gap: '12px',
+        justifyContent: 'flex-start',
+        gap: '10px',
         flexWrap: 'wrap'
       }}>
-        <span><i className="fa-solid fa-circle-info" style={{ marginRight: '6px' }}></i> Ini adalah <strong>Halaman Demo Storefront</strong>. Semua transaksi dan produk hanya simulasi visual.</span>
+        <span><i className="fa-solid fa-circle-info" style={{ marginRight: '6px' }}></i> <strong>Toko demo</strong>, produk &amp; transaksi hanya simulasi.</span>
         <a href="https://www.webtokoku.com" style={{
           background: '#FFFFFF',
           color: '#D97706',
@@ -515,7 +519,7 @@ export default function DemoPage({ params }: { params: { slug: string } }) {
         }} onMouseLeave={(e) => {
           e.currentTarget.style.transform = 'scale(1)'
         }}>
-          Buat Toko Anda Sekarang
+          Buat toko gratis
         </a>
       </div>}
 

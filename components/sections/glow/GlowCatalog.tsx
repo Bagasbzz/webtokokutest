@@ -76,14 +76,14 @@ export function GlowCatalog({ products, storeSlug, title, previewMode }: GlowCat
           border: 1px solid rgba(255, 255, 255, 0.4);
           color: var(--color-primary, #111111);
           font-weight: 700;
-          font-size: 9px;
+          font-size: 10px;
           letter-spacing: 0.1em;
         }
         .glow-badge-solid {
           background: var(--color-secondary, var(--color-primary, #111111));
           color: #ffffff;
           font-weight: 700;
-          font-size: 9px;
+          font-size: 10px;
           letter-spacing: 0.1em;
         }
         .glow-btn-all {
@@ -147,7 +147,7 @@ export function GlowCatalog({ products, storeSlug, title, previewMode }: GlowCat
             left: 8px !important;
             bottom: auto !important;
             padding: 3px 8px !important;
-            font-size: 8px !important;
+            font-size: 10px !important;
           }
           .glow-card .text-right p {
             font-size: 13px !important;

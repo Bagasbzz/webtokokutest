@@ -157,7 +157,7 @@ export function GlowTemplate({ store, products, customizations, previewMode, cat
           <a href={getWaHref()} target="_blank" rel="noopener noreferrer" className="glow-wa-btn font-sans text-[10px] md:text-xs tracking-widest uppercase border-b pb-0.5">
             Tanya produk
           </a>
-          <button className="md:hidden text-black text-xl focus:outline-none" onClick={() => setIsMobileMenuOpen(!isMobileMenuOpen)} aria-label="Toggle Menu">
+          <button className="md:hidden text-black text-xl focus:outline-none w-11 h-11 -mr-2 inline-flex items-center justify-center" onClick={() => setIsMobileMenuOpen(!isMobileMenuOpen)} aria-label="Toggle Menu">
             <i className={`fa-solid ${isMobileMenuOpen ? 'fa-xmark' : 'fa-bars'}`}></i>
           </button>
         </div>
@@ -172,7 +172,7 @@ export function GlowTemplate({ store, products, customizations, previewMode, cat
             )}
             <span>{store.nama_toko}</span>
           </span>
-          <button className="text-black text-xl" onClick={() => setIsMobileMenuOpen(false)}>
+          <button className="text-black text-xl w-11 h-11 -mr-2 inline-flex items-center justify-center" aria-label="Tutup menu" onClick={() => setIsMobileMenuOpen(false)}>
             <i className="fa-solid fa-xmark"></i>
           </button>
         </div>

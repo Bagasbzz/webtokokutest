@@ -18,10 +18,11 @@ export default async function SuperAdminPage() {
     { data: logs },
     { data: appeals },
     analytics,
+    { data: platformAdmins },
   ] = await Promise.all([
     supabase
       .from('sellers')
-      .select('id, nama_lengkap, email, no_wa, role, created_at, stores(id, nama_toko, slug, is_active, is_published, plan, plan_expires_at, pro_started_at, pro_notes, moderation_status, moderation_reason)')
+      .select('id, user_id, nama_lengkap, email, no_wa, role, created_at, stores(id, nama_toko, slug, is_active, is_published, plan, plan_expires_at, pro_started_at, pro_notes, moderation_status, moderation_reason)')
       .order('created_at', { ascending: false })
       .limit(200),
     supabase
@@ -44,7 +45,18 @@ export default async function SuperAdminPage() {
       .order('created_at', { ascending: false })
       .limit(50),
     getPlatformAnalytics(),
+    // Akses admin yang sebenarnya ada di platform_admins, bukan sellers.role.
+    supabase
+      .from('platform_admins')
+      .select('user_id')
+      .eq('is_active', true),
   ])
+
+  const adminUserIds = new Set((platformAdmins || []).map((row: any) => row.user_id))
+  const sellersWithRole = (sellers || []).map((seller: any) => ({
+    ...seller,
+    role: adminUserIds.has(seller.user_id) ? 'admin' : (seller.role === 'admin' ? 'seller' : seller.role),
+  }))
 
   // -------------------------------------------------------------
   // TRAFFIC ANALYTICS COMPILATION
@@ -187,7 +199,7 @@ export default async function SuperAdminPage() {
   return (
     <Admin694Client
       initialData={{
-        sellers: sellers || [],
+        sellers: sellersWithRole,
         stores: stores || [],
         featureFlags: flags || [],
         logs: logs || [],

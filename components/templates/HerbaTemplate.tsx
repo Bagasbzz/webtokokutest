@@ -107,7 +107,7 @@ export function HerbaTemplate({ store, products, customizations, previewMode, ca
           >
             Tanya produk
           </a>
-          <button className="md:hidden text-[#1f332b] text-xl focus:outline-none" onClick={() => setIsMobileMenuOpen(!isMobileMenuOpen)} aria-label="Toggle Menu">
+          <button className="md:hidden text-[#1f332b] text-xl focus:outline-none w-11 h-11 -mr-2 inline-flex items-center justify-center" onClick={() => setIsMobileMenuOpen(!isMobileMenuOpen)} aria-label="Toggle Menu">
             <i className={`fa-solid ${isMobileMenuOpen ? 'fa-xmark' : 'fa-bars'}`}></i>
           </button>
         </div>
@@ -122,7 +122,7 @@ export function HerbaTemplate({ store, products, customizations, previewMode, ca
             )}
             <span>{store.nama_toko}</span>
           </span>
-          <button className="text-[#1f332b] text-xl" onClick={() => setIsMobileMenuOpen(false)}>
+          <button className="text-[#1f332b] text-xl w-11 h-11 -mr-2 inline-flex items-center justify-center" aria-label="Tutup menu" onClick={() => setIsMobileMenuOpen(false)}>
             <i className="fa-solid fa-xmark"></i>
           </button>
         </div>

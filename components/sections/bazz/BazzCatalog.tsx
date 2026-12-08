@@ -213,7 +213,7 @@ export function BazzCatalog({ products, storeSlug }: BazzCatalogProps) {
           background: var(--color-primary, #2d6a4f);
           color: #fff;
           padding: 5px 12px;
-          font-size: 9px;
+          font-size: 10px;
           font-weight: 800;
           letter-spacing: 0.05em;
           box-shadow: 0 4px 10px rgba(0,0,0,0.1);
@@ -227,7 +227,7 @@ export function BazzCatalog({ products, storeSlug }: BazzCatalogProps) {
           background: var(--color-secondary, #40916c);
           color: #fff;
           padding: 5px 12px;
-          font-size: 9px;
+          font-size: 10px;
           font-weight: 800;
           letter-spacing: 0.05em;
           box-shadow: 0 4px 10px rgba(0,0,0,0.1);
@@ -276,7 +276,7 @@ export function BazzCatalog({ products, storeSlug }: BazzCatalogProps) {
         .trust-pill {
           background: #EAF4EE;
           color: var(--color-primary, #2d6a4f);
-          font-size: 9px;
+          font-size: 10px;
           font-weight: 700;
           padding: 3px 8px;
           border-radius: 4px;

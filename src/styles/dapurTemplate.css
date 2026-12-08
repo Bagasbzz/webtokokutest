@@ -60,7 +60,7 @@
 .template-root[data-template="dapur"] .btn-wa-nav:hover { background: transparent; color: var(--dark-brown); }
 
 /* Mobile Hamburger Menu */
-.template-root[data-template="dapur"] .mobile-menu-btn { display: none; background: transparent; border: none; color: var(--dark-brown); font-size: 24px; cursor: pointer; z-index: 1100; transition: color 0.3s; }
+.template-root[data-template="dapur"] .mobile-menu-btn { display: none; background: transparent; border: none; color: var(--dark-brown); font-size: 24px; cursor: pointer; z-index: 1100; transition: color 0.3s; min-width: 44px; min-height: 44px; margin-right: -10px; line-height: 1; }
 .template-root[data-template="dapur"] .mobile-nav { display: none; }
 
 /* Hero Section */

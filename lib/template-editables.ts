@@ -51,13 +51,10 @@ export const TEMPLATE_EDITABLES: Record<string, EditableElement[]> = {
     { section: 'hero', element: 'subtitle', type: 'textarea', label: 'Subjudul Hero', default_value: 'Menu harian, paket makan, dan pesanan khusus bisa dicek langsung dari katalog.' },
     { section: 'hero', element: 'bg_image_url', type: 'image', label: 'Background Foto Hero (Opsional)', helperText: 'Foto latar belakang paling luas. Jika diisi, akan menggantikan warna background bawaan.' },
     { section: 'hero', element: 'image_url', type: 'image', label: 'Gambar Utama Hero', default_value: 'https://images.unsplash.com/photo-1604908176997-125f25cc6f3d?q=80&w=1000&auto=format&fit=crop', helperText: 'Rekomendasi 1600 x 1200 px atau rasio 4:3.' },
-    { section: 'hero', element: 'float_image_url', type: 'image', label: 'Gambar Mengambang', default_value: 'https://images.unsplash.com/photo-1544025162-d76694265947?q=80&w=600&auto=format&fit=crop', helperText: 'Rekomendasi 1000 x 1200 px atau rasio 4:5.' },
-    { section: 'hero', element: 'spin_text', type: 'text', label: 'Teks Melingkar', default_value: 'MENU HARIAN - ORDER WA -' },
     
     { section: 'menu', element: 'visible', type: 'toggle', label: 'Tampilkan Katalog Menu', default_value: 'true' },
     { section: 'menu', element: 'title', type: 'text', label: 'Judul Menu', default_value: 'Menu yang tersedia' },
     { section: 'menu', element: 'description', type: 'textarea', label: 'Deskripsi Menu', default_value: 'Cek pilihan menu, harga, dan stok sebelum menghubungi admin.' },
-    { section: 'menu', element: 'show_categories', type: 'toggle', label: 'Tampilkan Filter Kategori', default_value: 'true', helperText: 'Kategori muncul otomatis dari produk yang sudah dibuat.' },
     
     { section: 'promo', element: 'visible', type: 'toggle', label: 'Tampilkan Promo', default_value: 'true' },
     { section: 'promo', element: 'title', type: 'text', label: 'Judul Promo Section', default_value: 'Info pesanan' },
@@ -75,13 +72,11 @@ export const TEMPLATE_EDITABLES: Record<string, EditableElement[]> = {
     { section: 'outlet', element: 'subtitle', type: 'text', label: 'Subjudul Outlet', default_value: 'Cek area layanan dan hubungi admin sebelum order.' },
   ],
   butik: [
+    { section: 'hero', element: 'badge', type: 'text', label: 'Badge Hero (opsional)', default_value: '' },
     { section: 'hero', element: 'title', type: 'text', label: 'Judul Hero', default_value: 'Butik Hana' },
     { section: 'hero', element: 'subtitle', type: 'textarea', label: 'Subjudul Hero', default_value: 'Pilihan pakaian dan aksesori yang mudah dipakai untuk acara harian maupun momen khusus.' },
     { section: 'hero', element: 'bg_image_url', type: 'image', label: 'Background Foto Hero (Opsional)', helperText: 'Foto latar belakang paling luas. Jika diisi, akan menggantikan warna background bawaan.' },
     { section: 'hero', element: 'image_url', type: 'image', label: 'Gambar/Video Hero', default_value: 'https://images.unsplash.com/photo-1490481651871-ab68de25d43d?q=80&w=1600&auto=format&fit=crop', helperText: 'Rekomendasi 1600 x 1200 px atau rasio 4:3.' },
-    
-    { section: 'catalog', element: 'title', type: 'text', label: 'Judul Katalog', default_value: 'Katalog' },
-    { section: 'catalog', element: 'show_categories', type: 'toggle', label: 'Tampilkan Filter Kategori', default_value: 'true', helperText: 'Kategori muncul otomatis dari produk yang sudah dibuat.' },
     
     { section: 'split', element: 'visible', type: 'toggle', label: 'Tampilkan Detail Produk', default_value: 'true' },
     { section: 'split', element: 'subtitle', type: 'text', label: 'Subjudul Info', default_value: 'Detail produk' },
@@ -106,7 +101,6 @@ export const TEMPLATE_EDITABLES: Record<string, EditableElement[]> = {
     { section: 'hero', element: 'note3', type: 'text', label: 'Catatan Hero 3', default_value: 'Chat admin sebelum order' },
     
     { section: 'catalog', element: 'title', type: 'text', label: 'Judul Katalog', default_value: 'Koleksi Terpilih' },
-    { section: 'catalog', element: 'show_categories', type: 'toggle', label: 'Tampilkan Filter Kategori', default_value: 'true', helperText: 'Kategori muncul otomatis dari produk yang sudah dibuat.' },
     { section: 'banner', element: 'visible', type: 'toggle', label: 'Tampilkan Banner Masalah', default_value: 'true' },
     { section: 'banner', element: 'title', type: 'text', label: 'Judul Banner Masalah', default_value: 'Pilih sesuai kebutuhan kulit' },
     { section: 'banner', element: 'description', type: 'textarea', label: 'Deskripsi Banner Masalah', default_value: 'Baca deskripsi produk dan tanyakan ke admin bila ragu memilih varian.' },
@@ -128,18 +122,12 @@ export const TEMPLATE_EDITABLES: Record<string, EditableElement[]> = {
     { section: 'reviews', element: 'item1_text', type: 'textarea', label: 'Ulasan 1 - Isi', default_value: 'Teksturnya ringan, gampang dipakai pagi, dan kulitku keliatan lebih tenang.' },
   ],
   herba: [
-    { section: 'topbar', element: 'text1', type: 'text', label: 'Teks Topbar 1', default_value: 'Berizin Resmi Kemenkes RI' },
-    { section: 'topbar', element: 'text2', type: 'text', label: 'Teks Topbar 2', default_value: 'Garansi 100% Asli' },
-    { section: 'topbar', element: 'text3', type: 'text', label: 'Teks Topbar 3', default_value: 'Buka Setiap Hari 24 Jam' },
     
     { section: 'hero', element: 'badge', type: 'text', label: 'Badge Hero', default_value: 'Katalog kesehatan' },
     { section: 'hero', element: 'title', type: 'richtext', label: 'Judul Hero', default_value: 'Produk kesehatan siap dicek' },
     { section: 'hero', element: 'subtitle', type: 'textarea', label: 'Subjudul Hero', default_value: 'Lihat katalog produk, cek ketersediaan, dan hubungi admin sebelum membeli.' },
     { section: 'hero', element: 'bg_image_url', type: 'image', label: 'Background Foto Hero (Opsional)', helperText: 'Foto latar belakang paling luas. Jika diisi, akan menggantikan warna background bawaan.' },
     { section: 'hero', element: 'image_url', type: 'image', label: 'Gambar Latar Hero', default_value: 'https://images.unsplash.com/photo-1587854692152-cbe660dbde88?q=80&w=1400&auto=format&fit=crop', helperText: 'Rekomendasi 1600 x 1200 px atau rasio 4:3.' },
-    
-    { section: 'catalog', element: 'title', type: 'text', label: 'Judul Katalog', default_value: 'Katalog yang sering dicari' },
-    { section: 'catalog', element: 'show_categories', type: 'toggle', label: 'Tampilkan Filter Kategori', default_value: 'true', helperText: 'Kategori muncul otomatis dari produk yang sudah dibuat.' },
     
     { section: 'features', element: 'visible', type: 'toggle', label: 'Tampilkan Keunggulan', default_value: 'true' },
     { section: 'features', element: 'feat1_title', type: 'text', label: 'Judul Fitur 1', default_value: 'Info produk' },
@@ -149,10 +137,6 @@ export const TEMPLATE_EDITABLES: Record<string, EditableElement[]> = {
     { section: 'features', element: 'feat3_title', type: 'text', label: 'Judul Fitur 3', default_value: 'Tanya admin' },
     { section: 'features', element: 'feat3_desc', type: 'text', label: 'Deskripsi Fitur 3', default_value: 'Pembeli bisa bertanya dulu lewat WhatsApp.' },
     
-    { section: 'consult', element: 'visible', type: 'toggle', label: 'Tampilkan Konsultasi', default_value: 'true' },
-    { section: 'consult', element: 'title', type: 'text', label: 'Judul Konsultasi', default_value: 'Butuh bantuan memilih produk?' },
-    { section: 'consult', element: 'description', type: 'textarea', label: 'Deskripsi Konsultasi', default_value: 'Kirim pertanyaan ke WhatsApp agar admin bisa membantu mengecek produk yang tersedia.' },
-    { section: 'consult', element: 'image_url', type: 'image', label: 'Gambar Konsultasi', default_value: 'https://images.unsplash.com/photo-1576091160550-2173dba999ef?q=80&w=800&auto=format&fit=crop', helperText: 'Rekomendasi 1200 x 900 px.' },
   ],
   luxe: [
     { section: 'hero', element: 'title', type: 'richtext', label: 'Judul Hero', default_value: 'Makeup harian, warna yang mudah dipakai.' },
@@ -163,8 +147,6 @@ export const TEMPLATE_EDITABLES: Record<string, EditableElement[]> = {
     { section: 'hero', element: 'image3_url', type: 'image', label: 'Gambar Bento 3', default_value: 'https://images.unsplash.com/photo-1586495777744-4413f21062fa?q=80&w=800&auto=format&fit=crop', helperText: 'Rekomendasi 1200 x 1200 px.' },
     { section: 'hero', element: 'image3_title', type: 'text', label: 'Teks Bento 3', default_value: 'Statement Lips' },
     
-    { section: 'catalog', element: 'title', type: 'text', label: 'Judul Katalog', default_value: 'Katalog produk' },
-    { section: 'catalog', element: 'show_categories', type: 'toggle', label: 'Tampilkan Filter Kategori', default_value: 'true', helperText: 'Kategori muncul otomatis dari produk yang sudah dibuat.' },
     { section: 'marquee', element: 'visible', type: 'toggle', label: 'Tampilkan Teks Berjalan', default_value: 'true' },
     { section: 'marquee', element: 'text', type: 'text', label: 'Teks Berjalan (Marquee)', default_value: 'INFO PRODUK - CEK SHADE - ORDER VIA WHATSAPP -' },
     

@@ -9,6 +9,7 @@ import {
 } from '@/lib/rajaongkir'
 import { checkRateLimit, rateLimitResponse } from '@/lib/rate-limit'
 import { isLockedModerationStatus } from '@/lib/moderation'
+import { sanitizePlainText } from '@/lib/customization-security'
 
 type ShippingSelection = {
   courier?: string
@@ -224,12 +225,34 @@ export async function POST(request: NextRequest) {
   })
   if (!limited.ok) return rateLimitResponse(limited)
 
-  const { store_id, customer, cart, shipping, payment_method } = await request.json()
+  let body: any
+  try {
+    body = await request.json()
+  } catch {
+    return NextResponse.json({ error: 'Format data pesanan tidak valid' }, { status: 400 })
+  }
+  const { store_id, customer, cart, shipping, payment_method } = body || {}
 
   // 1. Validasi input dasar
-  if (!store_id || !customer || !cart || cart.length === 0) {
+  if (!store_id || typeof store_id !== 'string' || !customer || typeof customer !== 'object' || !Array.isArray(cart) || cart.length === 0) {
     return NextResponse.json({ error: 'Data pesanan tidak lengkap' }, { status: 400 })
   }
+  if (cart.length > 50) {
+    return NextResponse.json({ error: 'Maksimal 50 jenis produk per pesanan' }, { status: 400 })
+  }
+  if (cart.some((item: any) => !item || typeof item !== 'object' || typeof item.id !== 'string')) {
+    return NextResponse.json({ error: 'Data produk di keranjang tidak valid' }, { status: 400 })
+  }
+
+  const customerName = typeof customer.name === 'string' ? sanitizePlainText(customer.name).trim().slice(0, 100) : ''
+  const customerWhatsapp = typeof customer.whatsapp === 'string' ? customer.whatsapp.replace(/[^\d+]/g, '').slice(0, 20) : ''
+  const customerAddress = typeof customer.address === 'string' ? sanitizePlainText(customer.address).trim().slice(0, 1000) : ''
+  if (!customerName || customerWhatsapp.replace(/\D/g, '').length < 8) {
+    return NextResponse.json({ error: 'Nama dan nomor WhatsApp pembeli wajib diisi dengan benar' }, { status: 400 })
+  }
+  const safePaymentMethod = typeof payment_method === 'string' && /^[a-z0-9_-]{1,40}$/i.test(payment_method)
+    ? payment_method
+    : 'manual_whatsapp'
 
   const supabaseUrl = process.env.NEXT_PUBLIC_SUPABASE_URL
   const serviceRoleKey = process.env.SUPABASE_SERVICE_ROLE_KEY
@@ -394,9 +417,9 @@ export async function POST(request: NextRequest) {
       .insert({
         store_id,
         order_code,
-        customer_name: customer.name,
-        customer_whatsapp: customer.whatsapp,
-        customer_address: customer.address,
+        customer_name: customerName,
+        customer_whatsapp: customerWhatsapp,
+        customer_address: customerAddress,
         subdistrict_id: customer.subdistrict_id || null,
         items: safeCart,
         subtotal,
@@ -405,7 +428,7 @@ export async function POST(request: NextRequest) {
         shipping_service,
         shipping_etd,
         total,
-        payment_method: payment_method || 'manual_whatsapp',
+        payment_method: safePaymentMethod,
         // Bukti bayar hanya lewat /api/upload/payment-proof (tervalidasi); URL dari checkout diabaikan.
         payment_status: 'pending',
         order_status: 'menunggu_konfirmasi',

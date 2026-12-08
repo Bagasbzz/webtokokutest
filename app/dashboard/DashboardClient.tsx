@@ -119,8 +119,9 @@ export default function DashboardClient({
   }
 
   // The iframe-based editor manages its own full-screen shell, so the normal
-  // dashboard sidebar/topbar is intentionally skipped for this route.
-  const isEditorPage = pathname === '/dashboard/editor'
+  // dashboard sidebar/topbar is intentionally skipped for this route — termasuk
+  // /dashboard/editor/preview yang dimuat di dalam iframe editor.
+  const isEditorPage = pathname === '/dashboard/editor' || pathname?.startsWith('/dashboard/editor/')
   const storeIsPro = isProPlan(store)
 
   if (loading) {

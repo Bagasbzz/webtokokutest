@@ -26,7 +26,11 @@ export default function LoginPage() {
       const { error: signInError } = await signIn(email, password);
       
       if (signInError) {
-        setError(signInError.message);
+        const msg = signInError.message || '';
+        if (/invalid login credentials/i.test(msg)) setError('Email atau password salah.');
+        else if (/email not confirmed/i.test(msg)) setError('Email belum dikonfirmasi. Cek kotak masuk email kamu.');
+        else if (/rate limit|too many/i.test(msg)) setError('Terlalu banyak percobaan. Coba lagi beberapa menit lagi.');
+        else setError('Gagal masuk. Coba lagi beberapa saat.');
         return;
       }
 

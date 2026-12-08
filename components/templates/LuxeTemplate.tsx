@@ -100,7 +100,8 @@ export function LuxeTemplate({ store, products, customizations, previewMode, cat
     '--color-secondary': secondaryColor,
     '--color-primary-rgb': hexToRgb(accentColor),
   } as React.CSSProperties}>
-      
+
+      <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" />
       <link rel="preconnect" href="https://fonts.googleapis.com" />
       <link href={`https://fonts.googleapis.com/css2?family=${headingFont.replace(/ /g, '+')}:wght@700;800&family=${bodyFont.replace(/ /g, '+')}:wght@400;500;600&family=Syne:wght@700;800&display=swap`} rel="stylesheet" />
 

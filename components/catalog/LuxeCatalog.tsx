@@ -290,7 +290,7 @@ export function LuxeCatalog({ products, accentColor, storeSlug }: LuxeCatalogPro
           color: #09090B;
           border-radius: 99px;
           padding: 6px 12px;
-          font-size: 9px;
+          font-size: 10px;
           font-weight: 800;
           text-transform: uppercase;
           letter-spacing: .08em;
@@ -305,7 +305,7 @@ export function LuxeCatalog({ products, accentColor, storeSlug }: LuxeCatalogPro
           color: #ffffff;
           border-radius: 99px;
           padding: 6px 12px;
-          font-size: 9px;
+          font-size: 10px;
           font-weight: 800;
           text-transform: uppercase;
           letter-spacing: .08em;
@@ -445,14 +445,14 @@ export function LuxeCatalog({ products, accentColor, storeSlug }: LuxeCatalogPro
             left: 6px !important;
             right: auto !important;
             padding: 3px 6px !important;
-            font-size: 8px !important;
+            font-size: 10px !important;
           }
           .luxe-discount-badge {
             right: 6px !important;
             left: auto !important;
           }
           .luxe-cat-label {
-            font-size: 8px !important;
+            font-size: 10px !important;
             margin-bottom: 2px !important;
           }
           .luxe-swatch-dot {
@@ -460,10 +460,10 @@ export function LuxeCatalog({ products, accentColor, storeSlug }: LuxeCatalogPro
             height: 10px !important;
           }
           .luxe-swatch-more {
-            font-size: 8px !important;
+            font-size: 10px !important;
           }
           .luxe-card-variant-badge {
-            font-size: 8px !important;
+            font-size: 10px !important;
             padding: 1px 4px !important;
           }
         }

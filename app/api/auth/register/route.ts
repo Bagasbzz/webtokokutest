@@ -57,7 +57,18 @@ export async function POST(request: Request) {
     });
 
     if (signUpError) {
-      return NextResponse.json({ error: signUpError.message }, { status: signUpError.status || 400 });
+      const msg = signUpError.message || '';
+      if (/already registered|already exists/i.test(msg)) {
+        return NextResponse.json({ error: 'Email sudah terdaftar. Silakan masuk atau reset password.' }, { status: 409 });
+      }
+      if (/rate limit|too many/i.test(msg)) {
+        return NextResponse.json({ error: 'Terlalu banyak percobaan. Coba lagi beberapa menit lagi.' }, { status: 429 });
+      }
+      if (/password/i.test(msg)) {
+        return NextResponse.json({ error: 'Password belum memenuhi syarat keamanan.' }, { status: 400 });
+      }
+      console.error('Register signUp error:', msg);
+      return NextResponse.json({ error: 'Pendaftaran gagal. Coba lagi beberapa saat.' }, { status: signUpError.status || 400 });
     }
 
     // Supabase mengembalikan user tanpa identity kalau email sudah terdaftar (saat konfirmasi email aktif).
