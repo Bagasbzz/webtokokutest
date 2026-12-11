@@ -88,6 +88,8 @@ async function callOpenAiCompatible(config: ProviderConfig, system: string, mess
     body: JSON.stringify({
       model: config.model,
       max_tokens: 400,
+      // Beberapa reseller (mis. z0ne.ai) default-nya membalas streaming SSE kalau tidak diset.
+      stream: false,
       messages: [{ role: 'system', content: system }, ...messages],
     }),
   })
@@ -97,8 +99,12 @@ async function callOpenAiCompatible(config: ProviderConfig, system: string, mess
     return { ok: false as const, status: res.status, errText }
   }
 
-  const data = await res.json()
-  const reply: string = data?.choices?.[0]?.message?.content?.trim() || ''
+  const data = await res.json().catch(() => null)
+  if (!data) return { ok: false as const, status: res.status, errText: 'non-JSON response' }
+  const content = data?.choices?.[0]?.message?.content
+  const reply: string = (Array.isArray(content)
+    ? content.map((part: any) => part?.text || '').join('')
+    : String(content || '')).trim()
   return { ok: true as const, status: res.status, reply }
 }
 
