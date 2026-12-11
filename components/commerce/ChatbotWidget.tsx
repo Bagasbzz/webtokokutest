@@ -92,7 +92,7 @@ export function ChatbotWidget({ storeId, storeSlug, botName, greeting }: Chatbot
             {messages.map((m, i) => (
               <div
                 key={i}
-                className={`text-sm rounded-lg p-2 max-w-[85%] ${m.role === 'user' ? 'bg-black text-white self-end' : 'bg-gray-100 text-black self-start'}`}
+                className={`text-sm rounded-lg p-2 max-w-[85%] whitespace-pre-line break-words ${m.role === 'user' ? 'bg-black text-white self-end' : 'bg-gray-100 text-black self-start'}`}
               >
                 {m.content}
               </div>
