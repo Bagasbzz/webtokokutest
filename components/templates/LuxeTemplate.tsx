@@ -85,6 +85,10 @@ export function LuxeTemplate({ store, products, customizations, previewMode, cat
   // real values. Treat those leftovers as "not set" so other kinds of stores
   // (e.g. a bakery) get neutral text and their own product photos instead.
   const LEGACY_SAMPLES = new Set([
+    // Editor defaults are merged into customizations; treat them as unset so
+    // the store's own hero text / description from settings wins.
+    'Produk pilihan, siap kamu pesan.',
+    'Lihat katalog, cek harga dan stok, lalu pesan langsung lewat WhatsApp.',
     'Makeup harian, warna yang mudah dipakai.',
     'Cek pilihan kosmetik, shade, dan harga. Order atau tanya stok langsung lewat WhatsApp.',
     'Flawless Base', 'Statement Lips',

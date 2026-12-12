@@ -40,6 +40,7 @@ export default function PengirimanPage() {
   // Settings states
   const [autoShipping, setAutoShipping] = useState(false)
   const [platformAutoShipping, setPlatformAutoShipping] = useState(false)
+  const [hasOriginAddress, setHasOriginAddress] = useState(true)
   const [pickupEnabled, setPickupEnabled] = useState(true)
   const [codEnabled, setCodEnabled] = useState(false)
   const [freeShippingMin, setFreeShippingMin] = useState(0)
@@ -60,6 +61,15 @@ export default function PengirimanPage() {
             .single()
 
           setPlatformAutoShipping(Boolean(flag?.enabled_globally))
+
+          // Ongkir otomatis butuh ID lokasi RajaOngkir di alamat asal toko.
+          const { data: origin } = await supabase
+            .from('store_addresses')
+            .select('subdistrict_id')
+            .eq('store_id', storeData.id)
+            .eq('is_default', true)
+            .maybeSingle()
+          setHasOriginAddress(Boolean(origin?.subdistrict_id))
 
           const { data: settings } = await supabase
             .from('shipping_settings')
@@ -194,6 +204,12 @@ export default function PengirimanPage() {
                   <div style={{ fontSize: '14px', color: '#64748b' }}>
                     Hitung ongkir otomatis saat checkout. Jika dimatikan admin, toko memakai konfirmasi WhatsApp.
                   </div>
+                  {autoShipping && !hasOriginAddress && (
+                    <div style={{ fontSize: '12px', color: '#b45309', marginTop: '6px', fontWeight: 600 }}>
+                      Alamat asal belum dipilih dari daftar lokasi, jadi ongkir belum bisa dihitung.{' '}
+                      <Link href="/dashboard/pengaturan/alamat" style={{ textDecoration: 'underline' }}>Atur alamat asal</Link>
+                    </div>
+                  )}
                   {!platformAutoShipping && (
                     <div style={{ fontSize: '12px', color: '#b45309', marginTop: '6px', fontWeight: 600 }}>
                       Fitur global sedang dimatikan admin platform.

@@ -47,6 +47,23 @@ export function ImageCropperModal({
     setError(null)
   }, [src])
 
+  // Start zoomed so the photo fills the frame (like object-fit: cover).
+  // Otherwise portrait/landscape photos get saved with white bars.
+  const getCoverScale = () => {
+    const img = imageRef.current
+    if (!img || !img.naturalWidth || !img.naturalHeight) return 1.2
+    const fit = Math.min(viewWidth / img.naturalWidth, viewHeight / img.naturalHeight)
+    const cover = Math.max(viewWidth / img.naturalWidth, viewHeight / img.naturalHeight)
+    return Math.min(Math.max(cover / fit, 1), 4)
+  }
+
+  useEffect(() => {
+    if (!imageLoaded) return
+    setScale(getCoverScale())
+    setPosition({ x: 0, y: 0 })
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [imageLoaded, currentAspectRatio])
+
   const handlePointerDown = (e: React.PointerEvent) => {
     e.preventDefault()
     setIsDragging(true)
@@ -83,7 +100,7 @@ export function ImageCropperModal({
   }
 
   const handleReset = () => {
-    setScale(1.2)
+    setScale(getCoverScale())
     setPosition({ x: 0, y: 0 })
   }
 

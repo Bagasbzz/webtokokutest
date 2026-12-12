@@ -3,8 +3,8 @@ import {
   getStoreById,
   getStorePaymentMethods,
   getStoreProducts,
-  getStoreShippingSettings,
 } from '@/lib/public-store'
+import { getStoreShippingSettings } from '@/lib/store-shipping'
 import { moderateContent } from '@/lib/moderation'
 
 export type ChatbotSettings = {

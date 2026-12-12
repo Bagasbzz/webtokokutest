@@ -20,6 +20,7 @@ interface LocationResult {
   name: string
   type: string
   full_name: string
+  zip?: string
 }
 
 export default function AlamatPage() {
@@ -79,7 +80,7 @@ export default function AlamatPage() {
                 .filter(Boolean)
                 .join(', ')
               setSearchQuery(locationLabel)
-              autoMatchLocation(locationLabel, address.district_name)
+              autoMatchLocation(locationLabel, address.district_name, address.village_name)
             }
           }
         }
@@ -92,7 +93,7 @@ export default function AlamatPage() {
     fetchData()
   }, [])
 
-  const autoMatchLocation = async (query: string, districtName?: string) => {
+  const autoMatchLocation = async (query: string, districtName?: string, villageName?: string) => {
     if (!query || query.length < 3) return
     setIsSearching(true)
     try {
@@ -105,7 +106,8 @@ export default function AlamatPage() {
         id: r.code || r.subdistrict_id || r.id,
         name: r.name || r.subdistrict_name,
         type: 'subdistrict',
-        full_name: r.label || r.full_name || `${r.name || r.subdistrict_name}, ${r.district || r.district_name}, ${r.city || r.city_name}, ${r.province || r.province_name}`
+        full_name: r.label || r.full_name || `${r.name || r.subdistrict_name}, ${r.district || r.district_name}, ${r.city || r.city_name}, ${r.province || r.province_name}`,
+        zip: r.zip_code ? String(r.zip_code) : undefined
       }))
 
       if (results.length === 0) {
@@ -113,8 +115,11 @@ export default function AlamatPage() {
         return
       }
 
+      const has = (r: LocationResult, part?: string) => !!part && r.full_name.toLowerCase().includes(part.toLowerCase())
+      // Prefer the same village + district; the first result in the district
+      // can be a different village with a different postal code.
       const exactMatch = districtName
-        ? results.find(r => r.full_name.toLowerCase().includes(districtName.toLowerCase()))
+        ? (results.find(r => has(r, districtName) && has(r, villageName)) || results.find(r => has(r, districtName)))
         : null
 
       if (exactMatch) {
@@ -145,7 +150,8 @@ export default function AlamatPage() {
           id: r.code || r.subdistrict_id || r.id,
           name: r.name || r.subdistrict_name,
           type: 'subdistrict',
-          full_name: r.label || r.full_name || `${r.name || r.subdistrict_name}, ${r.district || r.district_name}, ${r.city || r.city_name}, ${r.province || r.province_name}`
+          full_name: r.label || r.full_name || `${r.name || r.subdistrict_name}, ${r.district || r.district_name}, ${r.city || r.city_name}, ${r.province || r.province_name}`,
+          zip: r.zip_code ? String(r.zip_code) : undefined
         }))
         setSearchResults(results)
       }
@@ -158,6 +164,7 @@ export default function AlamatPage() {
 
   const handleSelectLocation = (loc: LocationResult) => {
     setSelectedLocation(loc)
+    if (loc.zip) setPostalCode(loc.zip)
     setSearchQuery(loc.full_name)
     setSearchResults([])
     setAutoMatchNotice(null)
