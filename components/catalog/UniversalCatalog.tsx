@@ -197,7 +197,7 @@ export default function UniversalCatalog({ store, products, themeColor = '#16a34
               service: cost.service || cost.name || 'REG',
               description: cost.description || '',
               cost: cost.cost?.[0]?.value || cost.price || cost.cost || 0,
-              etd: cost.cost?.[0]?.etd || cost.etd || cost.estimation || '-'
+              etd: cost.cost?.[0]?.etd || cost.etd || cost.estimation || null
             })
           })
         })

@@ -226,7 +226,7 @@ export function CheckoutSummary() {
             description: courier.description || '',
               cost: getsFreeShipping ? 0 : courier.cost || 0,
               originalCost: courier.cost || 0,
-            etd: courier.etd || '-'
+            etd: courier.etd || null
           })
           return
         }
@@ -237,7 +237,7 @@ export function CheckoutSummary() {
             description: cost.description || '',
             cost: getsFreeShipping ? 0 : cost.cost?.[0]?.value || cost.price || cost.cost || 0,
             originalCost: cost.cost?.[0]?.value || cost.price || cost.cost || 0,
-            etd: cost.cost?.[0]?.etd || cost.etd || cost.estimation || '-'
+            etd: cost.cost?.[0]?.etd || cost.etd || cost.estimation || null
           })
         })
       })
