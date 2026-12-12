@@ -77,3 +77,6 @@ Thumbs.db
 
 # local editor settings
 .vscode/
+
+# env cPanel yang diisi manual
+ENV-CPANEL.txt
