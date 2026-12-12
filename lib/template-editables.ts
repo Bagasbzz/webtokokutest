@@ -95,7 +95,7 @@ export const TEMPLATE_EDITABLES: Record<string, EditableElement[]> = {
     { section: 'hero', element: 'subtitle', type: 'textarea', label: 'Subjudul Hero', default_value: 'Produk perawatan kulit untuk rutinitas harian. Cek katalog dan tanyakan kecocokan produk lewat WhatsApp.' },
     { section: 'hero', element: 'bg_image_url', type: 'image', label: 'Background Foto Hero (Opsional)', helperText: 'Foto latar belakang paling luas. Jika diisi, akan menggantikan warna background bawaan.' },
     { section: 'hero', element: 'image_url', type: 'image', label: 'Gambar Produk Hero', default_value: 'https://images.unsplash.com/photo-1620916566398-39f1143ab7be?q=80&w=1000&auto=format&fit=crop', helperText: 'Rekomendasi 1600 x 1200 px atau rasio 4:3.' },
-    { section: 'hero', element: 'texture_image_url', type: 'image', label: 'Gambar Tekstur Mengambang', default_value: 'https://images.unsplash.com/photo-1596462502277-27bfdc403348?q=80&w=800&auto=format&fit=crop', helperText: 'Gambar mengambang kecil di bagian bawah. Rekomendasi 800 x 1000 px atau rasio 4:5.' },
+    { section: 'hero', element: 'texture_image_url', type: 'image', label: 'Gambar Tekstur Mengambang', default_value: 'https://images.unsplash.com/photo-1512496015851-a90fb38ba796?q=80&w=800&auto=format&fit=crop', helperText: 'Gambar mengambang kecil di bagian bawah. Rekomendasi 800 x 1000 px atau rasio 4:5.' },
     { section: 'hero', element: 'note1', type: 'text', label: 'Catatan Hero 1', default_value: 'Tanpa parfum' },
     { section: 'hero', element: 'note2', type: 'text', label: 'Catatan Hero 2', default_value: 'Untuk pemakaian harian' },
     { section: 'hero', element: 'note3', type: 'text', label: 'Catatan Hero 3', default_value: 'Chat admin sebelum order' },
@@ -139,20 +139,20 @@ export const TEMPLATE_EDITABLES: Record<string, EditableElement[]> = {
     
   ],
   luxe: [
-    { section: 'hero', element: 'title', type: 'richtext', label: 'Judul Hero', default_value: 'Makeup harian, warna yang mudah dipakai.' },
-    { section: 'hero', element: 'subtitle', type: 'textarea', label: 'Subjudul Hero', default_value: 'Cek pilihan kosmetik, shade, dan harga. Order atau tanya stok langsung lewat WhatsApp.' },
+    { section: 'hero', element: 'title', type: 'richtext', label: 'Judul Hero', default_value: 'Produk pilihan, siap kamu pesan.' },
+    { section: 'hero', element: 'subtitle', type: 'textarea', label: 'Subjudul Hero', default_value: 'Lihat katalog, cek harga dan stok, lalu pesan langsung lewat WhatsApp.' },
     { section: 'hero', element: 'bg_image_url', type: 'image', label: 'Background Foto Hero (Opsional)', helperText: 'Foto latar belakang paling luas. Jika diisi, akan menggantikan warna background bawaan.' },
-    { section: 'hero', element: 'image2_url', type: 'image', label: 'Gambar Bento 2', default_value: 'https://images.unsplash.com/photo-1596462502277-27bfdc40334a?q=80&w=800&auto=format&fit=crop', helperText: 'Rekomendasi 1200 x 1200 px.' },
-    { section: 'hero', element: 'image2_title', type: 'text', label: 'Teks Bento 2', default_value: 'Flawless Base' },
+    { section: 'hero', element: 'image2_url', type: 'image', label: 'Gambar Bento 2', default_value: 'https://images.unsplash.com/photo-1512496015851-a90fb38ba796?q=80&w=800&auto=format&fit=crop', helperText: 'Rekomendasi 1200 x 1200 px.' },
+    { section: 'hero', element: 'image2_title', type: 'text', label: 'Teks Bento 2', default_value: 'Produk pilihan' },
     { section: 'hero', element: 'image3_url', type: 'image', label: 'Gambar Bento 3', default_value: 'https://images.unsplash.com/photo-1586495777744-4413f21062fa?q=80&w=800&auto=format&fit=crop', helperText: 'Rekomendasi 1200 x 1200 px.' },
-    { section: 'hero', element: 'image3_title', type: 'text', label: 'Teks Bento 3', default_value: 'Statement Lips' },
+    { section: 'hero', element: 'image3_title', type: 'text', label: 'Teks Bento 3', default_value: 'Favorit pelanggan' },
     
     { section: 'marquee', element: 'visible', type: 'toggle', label: 'Tampilkan Teks Berjalan', default_value: 'true' },
-    { section: 'marquee', element: 'text', type: 'text', label: 'Teks Berjalan (Marquee)', default_value: 'INFO PRODUK - CEK SHADE - ORDER VIA WHATSAPP -' },
+    { section: 'marquee', element: 'text', type: 'text', label: 'Teks Berjalan (Marquee)', default_value: 'INFO PRODUK - CEK STOK - ORDER VIA WHATSAPP -' },
     
     { section: 'values', element: 'visible', type: 'toggle', label: 'Tampilkan Keunggulan', default_value: 'true' },
-    { section: 'values', element: 'val1_title', type: 'text', label: 'Judul Nilai 1', default_value: 'Pilihan shade' },
-    { section: 'values', element: 'val1_desc', type: 'textarea', label: 'Deskripsi Nilai 1', default_value: 'Tanyakan shade yang tersedia sebelum order agar warna yang dipilih lebih sesuai.' },
+    { section: 'values', element: 'val1_title', type: 'text', label: 'Judul Nilai 1', default_value: 'Produk pilihan' },
+    { section: 'values', element: 'val1_desc', type: 'textarea', label: 'Deskripsi Nilai 1', default_value: 'Tanyakan varian dan stok yang tersedia sebelum order agar pesanan sesuai.' },
     { section: 'values', element: 'val2_title', type: 'text', label: 'Judul Nilai 2', default_value: 'Info produk jelas' },
     { section: 'values', element: 'val2_desc', type: 'textarea', label: 'Deskripsi Nilai 2', default_value: 'Setiap produk bisa dilengkapi foto, harga, deskripsi, dan stok.' },
     { section: 'values', element: 'val3_title', type: 'text', label: 'Judul Nilai 3', default_value: 'Order lewat WhatsApp' },
@@ -161,7 +161,7 @@ export const TEMPLATE_EDITABLES: Record<string, EditableElement[]> = {
     { section: 'cta', element: 'visible', type: 'toggle', label: 'Tampilkan Call-To-Action', default_value: 'true' },
     { section: 'cta', element: 'image_url', type: 'image', label: 'Gambar CTA', default_value: 'https://images.unsplash.com/photo-1522335789203-aabd1fc54bc9?q=80&w=1000&auto=format&fit=crop', helperText: 'Rekomendasi 1600 x 900 px.' },
     { section: 'cta', element: 'title', type: 'text', label: 'Judul CTA', default_value: 'Butuh rekomendasi produk?' },
-    { section: 'cta', element: 'description', type: 'richtext', label: 'Deskripsi CTA', default_value: '<p>Hubungi admin toko untuk mengecek stok, shade, dan cara pakai produk.</p><p>Kami bantu pilihkan produk sesuai kebutuhan sebelum kamu order.</p>' },
+    { section: 'cta', element: 'description', type: 'richtext', label: 'Deskripsi CTA', default_value: '<p>Hubungi admin toko untuk mengecek stok, varian, dan detail produk.</p><p>Kami bantu pilihkan produk sesuai kebutuhan sebelum kamu order.</p>' },
   ]
 };
 

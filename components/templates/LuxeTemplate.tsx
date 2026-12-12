@@ -25,6 +25,26 @@ function hexToRgb(hex: string): string {
   return '139, 92, 246'
 }
 
+// Relative luminance (0..1) so text on top of the chosen color stays readable.
+function luminance(hex: string): number {
+  const [r, g, b] = hexToRgb(hex).split(',').map((v) => {
+    const c = Number(v) / 255
+    return c <= 0.03928 ? c / 12.92 : Math.pow((c + 0.055) / 1.055, 2.4)
+  })
+  return 0.2126 * r + 0.7152 * g + 0.0722 * b
+}
+
+const FALLBACK_BENTO_IMAGE = 'https://images.unsplash.com/photo-1512496015851-a90fb38ba796?q=80&w=800&auto=format&fit=crop'
+
+function swapToFallback(fallback: string) {
+  return (event: React.SyntheticEvent<HTMLImageElement>) => {
+    const img = event.currentTarget
+    if (img.dataset.fallbackApplied) return
+    img.dataset.fallbackApplied = '1'
+    img.src = fallback
+  }
+}
+
 
 interface TemplateProps { 
   store: PublicStore; 
@@ -43,8 +63,36 @@ export function LuxeTemplate({ store, products, customizations, previewMode, cat
   const accentColor = sanitizeColorValue(primaryColor) || '#8B5CF6'
   const secondaryColor = sanitizeColorValue(secondaryColorRaw) || accentColor || '#C4B5FD'
 
-  const heroTitle = customizations?.['hero.title'] || store.hero_title || 'Makeup harian, warna yang mudah dipakai.'
-  const heroSub = customizations?.['hero.subtitle'] || store.deskripsi || 'Cek pilihan kosmetik, shade, dan harga. Order atau tanya stok langsung lewat WhatsApp.'
+  // Text drawn on top of the primary color (buttons, marquee) and the primary
+  // used as text on the dark surfaces both have to stay readable for any pick.
+  const accentLum = luminance(accentColor)
+  const onAccent = accentLum > 0.4 ? '#09090B' : '#FFFFFF'
+  const accentText = accentLum < 0.18 ? `color-mix(in srgb, ${accentColor} 45%, #FFFFFF)` : accentColor
+  const secondaryText = luminance(secondaryColor) < 0.18 ? `color-mix(in srgb, ${secondaryColor} 45%, #FFFFFF)` : secondaryColor
+
+  // The editor used to save the template's makeup-store sample copy/images as
+  // real values. Treat those leftovers as "not set" so other kinds of stores
+  // (e.g. a bakery) get neutral text and their own product photos instead.
+  const LEGACY_SAMPLES = new Set([
+    'Makeup harian, warna yang mudah dipakai.',
+    'Cek pilihan kosmetik, shade, dan harga. Order atau tanya stok langsung lewat WhatsApp.',
+    'Flawless Base', 'Statement Lips',
+    'INFO PRODUK - CEK SHADE - ORDER VIA WHATSAPP -',
+    'Pilihan shade',
+    'Tanyakan shade yang tersedia sebelum order agar warna yang dipilih lebih sesuai.',
+    '<p>Hubungi admin toko untuk mengecek stok, shade, dan cara pakai produk.</p><p>Kami bantu pilihkan produk sesuai kebutuhan sebelum kamu order.</p>',
+    'https://images.unsplash.com/photo-1596462502277-27bfdc40334a?q=80&w=800&auto=format&fit=crop',
+    'https://images.unsplash.com/photo-1586495777744-4413f21062fa?q=80&w=800&auto=format&fit=crop',
+  ])
+  const custom = (key: string) => {
+    const value = customizations?.[key]
+    return value && !LEGACY_SAMPLES.has(value.trim()) ? value : ''
+  }
+
+  const notSample = (value?: string | null) => (value && !LEGACY_SAMPLES.has(value.trim()) ? value : '')
+
+  const heroTitle = custom('hero.title') || notSample(store.hero_title) || 'Produk pilihan, siap kamu pesan.'
+  const heroSub = custom('hero.subtitle') || notSample(store.hero_subtitle) || store.deskripsi || 'Lihat katalog, cek harga dan stok, lalu pesan langsung lewat WhatsApp.'
   const headingFont = sanitizeFontValue(store.font_heading) || 'Syne'
   const bodyFont = sanitizeFontValue(store.font_body) || 'Inter'
   const waNumber = store.no_wa || '6281234567890'
@@ -52,17 +100,25 @@ export function LuxeTemplate({ store, products, customizations, previewMode, cat
   const heroBg = sanitizeCssUrlForInlineBackground(customizations?.['hero.bg_image_url'] || '')
   
   // Customizations
-  const bentoImg2 = sanitizeUrl(customizations?.['hero.image2_url'] || store.hero_image_url) || '/template-previews/luxe-mobile.jpg'
-  const bentoText2 = customizations?.['hero.image2_title'] || 'Flawless Base'
-  const bentoImg3 = sanitizeUrl(customizations?.['hero.image3_url']) || 'https://images.unsplash.com/photo-1586495777744-4413f21062fa?q=80&w=1000&auto=format&fit=crop'
-  const bentoText3 = customizations?.['hero.image3_title'] || 'Statement Lips'
-  
+  // Hero bento images: an explicit pick wins, then the store's own product
+  // photos (so a bakery shows bread, not the template's makeup samples).
+  const productPhotos = products.map((p) => sanitizeUrl(p.foto_url || '')).filter(Boolean) as string[]
+  const productNames = products.filter((p) => sanitizeUrl(p.foto_url || '')).map((p) => p.nama)
+  const customImg2 = sanitizeUrl(custom('hero.image2_url'))
+  const customImg3 = sanitizeUrl(custom('hero.image3_url'))
+  const bentoImg2 = customImg2 || productPhotos[0] || sanitizeUrl(store.hero_image_url || '') || FALLBACK_BENTO_IMAGE
+  const bentoImg3 = customImg3 || productPhotos[1] || productPhotos[0] || 'https://images.unsplash.com/photo-1586495777744-4413f21062fa?q=80&w=1000&auto=format&fit=crop'
+  const bentoText2 = custom('hero.image2_title') || (!customImg2 && productNames[0]) || 'Produk pilihan'
+  const bentoText3 = custom('hero.image3_title') || (!customImg3 && (productNames[1] || productNames[0])) || 'Favorit pelanggan'
+  const bentoFallback2 = productPhotos[0] && productPhotos[0] !== bentoImg2 ? productPhotos[0] : FALLBACK_BENTO_IMAGE
+  const bentoFallback3 = productPhotos[1] && productPhotos[1] !== bentoImg3 ? productPhotos[1] : FALLBACK_BENTO_IMAGE
+
   const marqueeVisible = customizations?.['marquee.visible'] !== 'false'
-  const marqueeText = customizations?.['marquee.text'] || 'INFO PRODUK - CEK SHADE - ORDER VIA WHATSAPP -'
-  
+  const marqueeText = custom('marquee.text') || 'INFO PRODUK - CEK STOK - ORDER VIA WHATSAPP -'
+
   const valuesVisible = customizations?.['values.visible'] !== 'false'
-  const val1Title = customizations?.['values.val1_title'] || 'Pilihan shade'
-  const val1Desc = customizations?.['values.val1_desc'] || 'Tanyakan shade yang tersedia sebelum order agar warna yang dipilih lebih sesuai.'
+  const val1Title = custom('values.val1_title') || 'Produk pilihan'
+  const val1Desc = custom('values.val1_desc') || 'Tanyakan varian dan stok yang tersedia sebelum order agar pesanan sesuai.'
   const val2Title = customizations?.['values.val2_title'] || 'Info produk jelas'
   const val2Desc = customizations?.['values.val2_desc'] || 'Setiap produk bisa dilengkapi foto, harga, deskripsi, dan stok.'
   const val3Title = customizations?.['values.val3_title'] || 'Order lewat WhatsApp'
@@ -71,7 +127,7 @@ export function LuxeTemplate({ store, products, customizations, previewMode, cat
   const ctaVisible = customizations?.['cta.visible'] !== 'false'
   const ctaImg = sanitizeUrl(customizations?.['cta.image_url']) || '/template-previews/luxe-desktop.jpg'
   const ctaTitle = customizations?.['cta.title'] || 'Butuh rekomendasi produk?'
-  const ctaDesc = customizations?.['cta.description'] || `<p>Hubungi admin ${store.nama_toko} untuk mengecek stok, shade, dan cara pakai produk.</p><p>Kami bantu pilihkan produk sesuai kebutuhan sebelum kamu order.</p>`
+  const ctaDesc = custom('cta.description') ||`<p>Hubungi admin ${store.nama_toko} untuk mengecek stok, varian, dan detail produk.</p><p>Kami bantu pilihkan produk sesuai kebutuhan sebelum kamu order.</p>`
   
   const formatRp = (val: number) => 'Rp ' + val.toLocaleString('id-ID')
   
@@ -86,12 +142,21 @@ export function LuxeTemplate({ store, products, customizations, previewMode, cat
 
   return (
     <div className="template-root" data-template="luxe" style={{
-    '--dark': '#09090B',
+    // Dark surfaces are tinted with the chosen colors so the whole page follows
+    // the store's palette instead of the template's built-in black + violet.
+    '--dark': `color-mix(in srgb, ${secondaryColor} 7%, #09090B)`,
+    '--surface': `color-mix(in srgb, ${secondaryColor} 10%, #111114)`,
+    '--surface-2': `color-mix(in srgb, ${secondaryColor} 14%, #17171B)`,
+    '--hero-grad-a': `color-mix(in srgb, ${secondaryColor} 30%, #0B0B0E)`,
+    '--hero-grad-b': `color-mix(in srgb, ${accentColor} 40%, #0B0B0E)`,
     '--violet': accentColor,
     '--violet-hover': `${accentColor}cc`,
     '--violet-light': secondaryColor,
+    '--accent-text': accentText,
+    '--secondary-text': secondaryText,
+    '--on-accent': onAccent,
     '--light': '#FAFAFA',
-    '--gray-muted': '#A1A1AA',
+    '--gray-muted': '#B4B4BE',
     '--border-color': 'rgba(255,255,255,0.08)',
     '--font-heading': `'${headingFont}', sans-serif`,
     '--font-body': `'${bodyFont}', sans-serif`,
@@ -110,7 +175,7 @@ export function LuxeTemplate({ store, products, customizations, previewMode, cat
               {store.logo_url ? (
                 <img src={store.logo_url} alt={store.nama_toko} style={{ maxHeight: '35px', objectFit: 'contain' }} />
               ) : (
-                <i className="fa-solid fa-wand-magic-sparkles" style={{ color: 'var(--violet)', fontSize: '22px' }}></i>
+                <i className="fa-solid fa-wand-magic-sparkles" style={{ color: 'var(--accent-text)', fontSize: '22px' }}></i>
               )}
               <span className="font-serif tracking-tight">{store.nama_toko}<span>.</span></span>
           </div>
@@ -156,11 +221,11 @@ export function LuxeTemplate({ store, products, customizations, previewMode, cat
                   <a href="#collections" className="btn-bold" style={{ width: 'fit-content' }}>Lihat katalog</a>
               </div>
               <div className="bento-box" {...getEditableAttr(previewMode, 'hero.image2_url')}>
-                  <img src={bentoImg2} alt="Item Luxe" />
+                  <img src={bentoImg2} alt={bentoText2} onError={swapToFallback(bentoFallback2)} />
                   <div className="box-title" {...getEditableAttr(previewMode, 'hero.image2_title')}>{bentoText2}</div>
               </div>
               <div className="bento-box" {...getEditableAttr(previewMode, 'hero.image3_url')}>
-                  <img src={bentoImg3} alt="Item Luxe" />
+                  <img src={bentoImg3} alt={bentoText3} onError={swapToFallback(bentoFallback3)} />
                   <div className="box-title" {...getEditableAttr(previewMode, 'hero.image3_title')}>{bentoText3}</div>
               </div>
           </div>
@@ -203,7 +268,7 @@ export function LuxeTemplate({ store, products, customizations, previewMode, cat
       <section className="catalog" id="collections">
           <div className="cat-header">
               <h2>Katalog<br/>produk</h2>
-              <div style={{color: 'var(--text-gray)', fontSize: '13px', fontWeight: 600, letterSpacing: '1px'}}>PILIH PRODUK</div>
+              <div style={{color: 'var(--gray-muted)', fontSize: '13px', fontWeight: 600, letterSpacing: '1px'}}>PILIH PRODUK</div>
           </div>
           <LuxeCatalog products={products} accentColor={accentColor} storeSlug={store.slug} />
       </section>
@@ -229,7 +294,7 @@ export function LuxeTemplate({ store, products, customizations, previewMode, cat
         accentColor={accentColor}
       />
 
-      <footer style={{ background: '#0a0a0a' }}>
+      <footer>
           <div className="f-grid">
               <div className="f-col">
                   <div className="logo" style={{ marginBottom: '20px' }}>
@@ -239,7 +304,7 @@ export function LuxeTemplate({ store, products, customizations, previewMode, cat
                         <>{store.nama_toko}<span>.</span></>
                       )}
                   </div>
-                  <p style={{ color: '#52525B', fontSize: '13px', lineHeight: 1.7 }}>{store.deskripsi || 'Katalog kosmetik dengan pilihan produk, harga, dan stok yang bisa ditanyakan lewat WhatsApp.'}</p>
+                  <p style={{ fontSize: '13px', lineHeight: 1.7 }}>{store.deskripsi || 'Katalog produk dengan pilihan, harga, dan stok yang bisa ditanyakan lewat WhatsApp.'}</p>
               </div>
               <div className="f-col">
                   <h4>Navigasi</h4>

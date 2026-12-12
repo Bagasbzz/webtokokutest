@@ -195,7 +195,7 @@ const MOCK_PREVIEW_PRODUCTS: Record<string, Array<{ name: string; price: number;
   ],
   luxe: [
     { name: 'Velvet Lip Tint Glossy', price: 89000, image: 'https://images.unsplash.com/photo-1586495777744-4413f21062fa?q=80&w=400&auto=format&fit=crop', tag: 'Lips' },
-    { name: 'Matte Cushion SPF 30', price: 155000, image: 'https://images.unsplash.com/photo-1596462502277-27bfdc40334a?q=80&w=400&auto=format&fit=crop', tag: 'Base Makeup' },
+    { name: 'Matte Cushion SPF 30', price: 155000, image: 'https://images.unsplash.com/photo-1512496015851-a90fb38ba796?q=80&w=400&auto=format&fit=crop', tag: 'Base Makeup' },
     { name: 'Cheek Blush Shimmer', price: 75000, image: 'https://images.unsplash.com/photo-1512496015851-a90fb38ba796?q=80&w=400&auto=format&fit=crop', tag: 'Eyes' }
   ],
   herba: [

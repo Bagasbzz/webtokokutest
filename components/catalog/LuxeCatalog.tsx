@@ -85,7 +85,7 @@ export function LuxeCatalog({ products, accentColor, storeSlug }: LuxeCatalogPro
                 style={isActive
                   ? { 
                       background: 'var(--color-primary, ' + accentColor + ')', 
-                      color: 'white', 
+                      color: 'var(--on-accent, white)', 
                       borderColor: 'var(--color-primary, ' + accentColor + ')',
                       boxShadow: '0 10px 25px -8px var(--color-primary, rgba(139, 92, 246, 0.4))'
                     }
@@ -153,7 +153,7 @@ export function LuxeCatalog({ products, accentColor, storeSlug }: LuxeCatalogPro
       <style jsx>{`
         .luxe-catalog-wrap {
           width: 100%;
-          background: #0C0C0E;
+          background: var(--surface, #0C0C0E);
           padding: 40px;
           border-radius: 32px;
           border: 1px solid rgba(255, 255, 255, 0.04);
@@ -228,7 +228,7 @@ export function LuxeCatalog({ products, accentColor, storeSlug }: LuxeCatalogPro
           border-radius: 16px;
           overflow: hidden;
           position: relative;
-          background: #121214;
+          background: var(--surface-2, #121214);
           margin-bottom: 20px;
           border: 1px solid rgba(255, 255, 255, 0.02);
         }
@@ -302,7 +302,7 @@ export function LuxeCatalog({ products, accentColor, storeSlug }: LuxeCatalogPro
           right: 14px;
           z-index: 2;
           background: var(--color-primary, ${accentColor});
-          color: #ffffff;
+          color: var(--on-accent, #ffffff);
           border-radius: 99px;
           padding: 6px 12px;
           font-size: 10px;
@@ -317,11 +317,11 @@ export function LuxeCatalog({ products, accentColor, storeSlug }: LuxeCatalogPro
           font-weight: 700;
           text-transform: uppercase;
           letter-spacing: 0.15em;
-          color: var(--color-primary, ${accentColor});
+          color: var(--accent-text, var(--color-primary, ${accentColor}));
           margin-bottom: 6px;
         }
         .luxe-title {
-          font-family: 'Syne', sans-serif;
+          font-family: var(--font-heading, 'Syne', sans-serif);
           font-size: 1.15rem;
           font-weight: 700;
           text-transform: uppercase;
@@ -336,7 +336,7 @@ export function LuxeCatalog({ products, accentColor, storeSlug }: LuxeCatalogPro
         }
         .luxe-price {
           font-weight: 700;
-          color: var(--color-secondary, var(--color-primary, ${accentColor}));
+          color: var(--secondary-text, var(--color-secondary, ${accentColor}));
           letter-spacing: 0.5px;
           display: flex;
           gap: 12px;
@@ -371,7 +371,7 @@ export function LuxeCatalog({ products, accentColor, storeSlug }: LuxeCatalogPro
         }
         .luxe-all a:hover {
           background: var(--color-primary, ${accentColor});
-          color: #09090B;
+          color: var(--on-accent, #09090B);
           box-shadow: 0 10px 25px -8px var(--color-primary, rgba(139, 92, 246, 0.4));
           transform: translateY(-2px);
         }

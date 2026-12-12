@@ -38,7 +38,7 @@ const IMAGES: Record<string, string[]> = {
   ],
   luxe: [
     'https://images.unsplash.com/photo-1586495777744-4413f21062fa?q=80&w=900&auto=format&fit=crop',
-    'https://images.unsplash.com/photo-1596462502277-27bfdc40334a?q=80&w=900&auto=format&fit=crop',
+    'https://images.unsplash.com/photo-1512496015851-a90fb38ba796?q=80&w=900&auto=format&fit=crop',
     'https://images.unsplash.com/photo-1512496015851-a90fb38ba796?q=80&w=900&auto=format&fit=crop'
   ],
   herba: [

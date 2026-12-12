@@ -705,10 +705,10 @@ const extraCss = `
   /* =========================================================================
      LUXE EXTRA STYLES (Futuristic Bento Dark Neon)
      ========================================================================= */
-  .wtk-extra-luxe { background: #09090B; color: #FAFAFA; font-family: 'Inter', sans-serif; }
-  .wtk-extra-luxe h2, .wtk-extra-luxe h3, .wtk-extra-luxe h4 { font-family: 'Syne', sans-serif; font-weight: 850; text-transform: uppercase; line-height: 1.25; letter-spacing: -0.01em; }
+  .wtk-extra-luxe { background: var(--dark, #09090B); color: #FAFAFA; font-family: var(--font-body, 'Inter', sans-serif); }
+  .wtk-extra-luxe h2, .wtk-extra-luxe h3, .wtk-extra-luxe h4 { font-family: var(--font-heading, 'Syne', sans-serif); font-weight: 850; text-transform: uppercase; line-height: 1.25; letter-spacing: -0.01em; }
   .wtk-extra-luxe .wtk-section-head h2 { font-size: clamp(2rem, 4.5vw, 2.8rem); line-height: 1.2; }
-  .wtk-extra-luxe .wtk-faq-q-text { font-family: 'Syne', sans-serif; text-transform: uppercase; font-size: 14px; font-weight: 750; letter-spacing: 0.5px; color: #FAFAFA; }
+  .wtk-extra-luxe .wtk-faq-q-text { font-family: var(--font-heading, 'Syne', sans-serif); text-transform: uppercase; font-size: 14px; font-weight: 750; letter-spacing: 0.5px; color: #FAFAFA; }
 
   .wtk-extra-luxe .wtk-promo-copy,
   .wtk-extra-luxe .wtk-contact-cta-box,
@@ -719,7 +719,7 @@ const extraCss = `
   .wtk-extra-luxe .wtk-review-card,
   .wtk-extra-luxe .wtk-faq-item {
     border: 1px solid rgba(255, 255, 255, 0.08);
-    background: rgba(18, 18, 20, 0.85);
+    background: var(--surface, rgba(18, 18, 20, 0.85));
     border-radius: 24px !important;
     transition: all 0.4s cubic-bezier(0.165, 0.84, 0.44, 1);
   }
@@ -728,7 +728,7 @@ const extraCss = `
   .wtk-extra-luxe .wtk-review-card:hover,
   .wtk-extra-luxe .wtk-faq-item:hover {
     border-color: var(--wtk-accent);
-    box-shadow: 0 0 30px rgba(139, 92, 246, 0.08);
+    box-shadow: 0 0 30px rgba(var(--color-primary-rgb, 139, 92, 246), 0.08);
   }
   .wtk-extra-luxe .wtk-promo-media { border-radius: 24px; }
   .wtk-extra-luxe .wtk-code { border-color: var(--wtk-accent); border-radius: 12px; }
@@ -740,19 +740,19 @@ const extraCss = `
   .wtk-gallery-bento .wtk-gallery-item { position: relative; overflow: hidden; margin: 0; }
   .wtk-gallery-bento img { width: 100%; height: 100%; object-fit: cover; transition: transform 0.8s cubic-bezier(0.165, 0.84, 0.44, 1); }
   .wtk-gallery-bento .wtk-gallery-item:hover img { transform: scale(1.06); }
-  .wtk-gallery-bento figcaption { margin-top: 10px; font-family: 'Syne', sans-serif; text-transform: uppercase; font-weight: 700; font-size: 12px; color: var(--wtk-accent); letter-spacing: 1px; text-align: center; }
+  .wtk-gallery-bento figcaption { margin-top: 10px; font-family: var(--font-heading, 'Syne', sans-serif); text-transform: uppercase; font-weight: 700; font-size: 12px; color: var(--wtk-accent); letter-spacing: 1px; text-align: center; }
 
-  .wtk-extra-luxe .wtk-outlet-card strong { color: var(--wtk-accent); font-family: 'Syne', sans-serif; text-transform: uppercase; font-size: 14px; letter-spacing: 1px; }
+  .wtk-extra-luxe .wtk-outlet-card strong { color: var(--wtk-accent); font-family: var(--font-heading, 'Syne', sans-serif); text-transform: uppercase; font-size: 14px; letter-spacing: 1px; }
   .wtk-extra-luxe .wtk-outlet-card p { color: #A1A1AA; }
   .wtk-extra-luxe .wtk-outlet-card span { color: #71717A; }
 
   .wtk-extra-luxe .wtk-contact-actions a,
   .wtk-extra-luxe .wtk-btn-wa {
     background: var(--wtk-accent);
-    color: #09090B;
+    color: var(--on-accent, #09090B);
     border-radius: 99px;
     text-transform: uppercase;
-    font-family: 'Syne', sans-serif;
+    font-family: var(--font-heading, 'Syne', sans-serif);
     font-weight: 800;
     letter-spacing: 1px;
     font-size: 13px;
@@ -760,9 +760,9 @@ const extraCss = `
     padding: 14px 32px;
   }
   .wtk-extra-luxe .wtk-contact-actions a:hover,
-  .wtk-extra-luxe .wtk-btn-wa:hover { background: transparent; color: var(--wtk-accent); box-shadow: 0 0 20px rgba(139, 92, 246, 0.4); }
-  .wtk-extra-luxe .wtk-faq-icon { background: rgba(139, 92, 246, 0.1); color: var(--wtk-accent); }
-  .wtk-extra-luxe .wtk-faq-item[open] .wtk-faq-icon { background: var(--wtk-accent); color: #09090B; }
+  .wtk-extra-luxe .wtk-btn-wa:hover { background: transparent; color: var(--wtk-accent); box-shadow: 0 0 20px rgba(var(--color-primary-rgb, 139, 92, 246), 0.4); }
+  .wtk-extra-luxe .wtk-faq-icon { background: rgba(var(--color-primary-rgb, 139, 92, 246), 0.12); color: var(--wtk-accent); }
+  .wtk-extra-luxe .wtk-faq-item[open] .wtk-faq-icon { background: var(--wtk-accent); color: var(--on-accent, #09090B); }
 
   /* =========================================================================
      GLOW EXTRA STYLES (Minimal Skincare Lookbook)
