@@ -548,7 +548,7 @@ export default function UniversalCatalog({ store, products, themeColor = '#16a34
                           />
                           <div style={{ flex: 1 }}>
                             <div style={{ fontWeight: 600, textTransform: 'uppercase' }}>{option.courier} - {option.service}</div>
-                            <div style={{ fontSize: '13px', color: '#64748b' }}>{option.description} • Estimasi {option.etd} hari</div>
+                            <div style={{ fontSize: '13px', color: '#64748b' }}>{option.description}{option.etd ? ` • ${option.etd === '0' ? 'Estimasi tiba hari ini' : `Estimasi ${option.etd} hari`}` : ''}</div>
                           </div>
                           <div style={{ fontWeight: 700, color: themeColor }}>
                             Rp {option.cost.toLocaleString('id-ID')}

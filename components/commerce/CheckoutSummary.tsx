@@ -84,6 +84,56 @@ export function CheckoutSummary() {
     }
   }, [availablePaymentMethods, selectedPaymentId])
 
+  // Buyers already pick province/city/district above; look up the matching
+  // RajaOngkir area automatically so they don't have to type it again.
+  // District + city returns every village in it, so picking a village later
+  // reuses these candidates instead of spending more of the daily quota.
+  const [areaCandidates, setAreaCandidates] = useState<any[] | null>(null)
+  const areaCity = (customerData.regencyName || '').replace(/^(Kota|Kabupaten)\s+/i, '')
+
+  useEffect(() => {
+    setAreaCandidates(null)
+    if (!autoShippingActive || !customerData.districtName || !areaCity) return
+    const query = `${customerData.districtName}, ${areaCity}`
+    let cancelled = false
+    setSelectedDestination(null)
+    setIsSearchingLocation(true)
+    fetch(`/api/shipping/search?q=${encodeURIComponent(query)}`)
+      .then((res) => (res.ok ? res.json() : null))
+      .then((data) => {
+        if (cancelled || !data) return
+        setAreaCandidates((data.data || data.results || []).map((r: any) => ({
+          id: r.code || r.subdistrict_id || r.id,
+          name: r.name || r.subdistrict_name,
+          full_name: r.label || r.full_name || `${r.name}, ${r.district}, ${r.city}`,
+        })))
+      })
+      .catch(() => {})
+      .finally(() => { if (!cancelled) setIsSearchingLocation(false) })
+    return () => { cancelled = true }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [autoShippingActive, customerData.districtName, areaCity])
+
+  useEffect(() => {
+    if (!areaCandidates) return
+    const district = customerData.districtName
+    const village = customerData.villageName
+    const has = (r: any, part?: string) => !!part && String(r.full_name).toLowerCase().includes(part.toLowerCase())
+    const inDistrict = areaCandidates.filter((r) => has(r, district) && has(r, areaCity))
+    const match = (village && inDistrict.find((r) => has(r, village))) || (!village && inDistrict[0]) || null
+    if (match) {
+      setSelectedDestination(match)
+      setDestinationSearch(match.full_name)
+      setDestinationResults([])
+    } else {
+      // Let the buyer pick the exact village from this district.
+      setSelectedDestination(null)
+      setDestinationSearch(`${district}, ${areaCity}`)
+      setDestinationResults(inDistrict.length ? inDistrict : areaCandidates)
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [areaCandidates, customerData.villageName])
+
   useEffect(() => {
     fetch('/api/regions/provinces')
       .then((res) => res.ok ? res.json() : [])
@@ -510,17 +560,18 @@ export function CheckoutSummary() {
               <div className="flex gap-2">
                 <input 
                   type="text" placeholder="Area ongkir RajaOngkir (Min 3 huruf)" 
-                  value={destinationSearch} onChange={e => setDestinationSearch(e.target.value)}
+                  value={destinationSearch} onChange={e => { setDestinationSearch(e.target.value); setSelectedDestination(null) }}
+                  onKeyDown={e => { if (e.key === 'Enter') { e.preventDefault(); searchDestination() } }}
                   className="flex-1 p-3 border rounded-md text-sm"
                 />
-                <button onClick={searchDestination} disabled={isSearchingLocation} className="p-3 bg-gray-100 rounded-md">
+                <button type="button" aria-label="Cari area ongkir" onClick={searchDestination} disabled={isSearchingLocation} className="p-3 bg-gray-100 rounded-md">
                   {isSearchingLocation ? <Loader2 size={16} className="animate-spin" /> : <Search size={16} />}
                 </button>
               </div>
               {destinationResults.length > 0 && (
                 <div className="border rounded-md max-h-32 overflow-y-auto">
                   {destinationResults.map(r => (
-                    <button key={r.id} onClick={() => { setSelectedDestination(r); setDestinationSearch(r.full_name); setDestinationResults([]) }} className="w-full text-left p-2 text-xs hover:bg-gray-50 border-b">
+                    <button type="button" key={r.id} onClick={() => { setSelectedDestination(r); setDestinationSearch(r.full_name); setDestinationResults([]) }} className="w-full text-left p-2 text-xs hover:bg-gray-50 border-b">
                       {r.full_name}
                     </button>
                   ))}
@@ -552,7 +603,7 @@ export function CheckoutSummary() {
               <label key={i} className={`flex justify-between p-4 border rounded-xl cursor-pointer ${selectedShipping === opt ? 'border-black bg-gray-50' : 'border-gray-100'}`}>
                 <div className="flex flex-col">
                   <span className="text-sm font-bold uppercase">{opt.courier} - {opt.service}</span>
-                  <span className="text-xs text-gray-500">Estimasi {opt.etd} hari</span>
+                  <span className="text-xs text-gray-500">{opt.etd ? (opt.etd === '0' ? 'Estimasi tiba hari ini' : `Estimasi ${opt.etd} hari`) : 'Estimasi belum tersedia'}</span>
                 </div>
                 <div className="flex items-center gap-3">
                   <span className="text-sm font-bold">

@@ -89,7 +89,7 @@ export async function POST(request: NextRequest) {
 
   const courier = normalizeCouriers(settings.allowed_couriers)
   const weight = String(Math.max(Number(total_weight) || 1, 1))
-  const cacheKey = `rajaongkir:cost:${address.subdistrict_id}:${destination_id}:${weight}:${courier}`
+  const cacheKey = `rajaongkir:cost:v2:${address.subdistrict_id}:${destination_id}:${weight}:${courier}`
   const now = new Date().toISOString()
 
   const { data: cached } = await supabase

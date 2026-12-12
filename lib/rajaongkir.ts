@@ -71,7 +71,24 @@ export function parseDomesticCosts(payload: any): RajaOngkirOption[] {
     })
   }
 
-  return options.filter((option) => option.cost > 0)
+  const valid = options
+    .filter((option) => option.cost > 0)
+    .map((option) => ({ ...option, etd: normalizeEtd(option.etd) }))
+
+  // JNE Trucking (JTR, JTR<130, JTR>200, ...) is freight for very heavy
+  // parcels and shows up at Rp600rb+ for a 300 g package; hide it whenever a
+  // regular service exists so buyers don't see absurd options.
+  const regular = valid.filter((option) => !/^JTR/i.test(option.service))
+  return regular.length > 0 ? regular : valid
+}
+
+// API returns things like "2-4 day", "1 day", "-", "" or "0". Keep only the
+// number range so the UI can render "Estimasi 2-4 hari" without "day hari".
+export function normalizeEtd(etd: unknown): string | null {
+  if (etd === null || etd === undefined) return null
+  const cleaned = String(etd).replace(/\b(days?|hari)\b/gi, '').replace(/\s+/g, '').trim()
+  if (!cleaned || cleaned === '-') return null
+  return cleaned
 }
 
 export async function getRajaOngkirQuota(supabase: any): Promise<RajaOngkirQuota> {
