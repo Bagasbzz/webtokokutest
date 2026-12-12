@@ -34,7 +34,18 @@ function luminance(hex: string): number {
   return 0.2126 * r + 0.7152 * g + 0.0722 * b
 }
 
-const FALLBACK_BENTO_IMAGE = 'https://images.unsplash.com/photo-1512496015851-a90fb38ba796?q=80&w=800&auto=format&fit=crop'
+const BEAUTY_IMAGES = [
+  'https://images.unsplash.com/photo-1512496015851-a90fb38ba796?q=80&w=800&auto=format&fit=crop',
+  'https://images.unsplash.com/photo-1586495777744-4413f21062fa?q=80&w=1000&auto=format&fit=crop',
+  'https://images.unsplash.com/photo-1522335789203-aabd1fc54bc9?q=80&w=1000&auto=format&fit=crop',
+]
+// For stores outside beauty (bakery, fashion, ...) that picked this template.
+const NEUTRAL_IMAGES = [
+  'https://images.unsplash.com/photo-1607082348824-0a96f2a4b9da?q=80&w=800&auto=format&fit=crop',
+  'https://images.unsplash.com/photo-1472851294608-062f824d29cc?q=80&w=1000&auto=format&fit=crop',
+  'https://images.unsplash.com/photo-1556740758-90de374c12ad?q=80&w=1000&auto=format&fit=crop',
+]
+const BEAUTY_CATEGORY = /kecantikan|kosmetik|beauty|make ?up|skin ?care|perawatan/i
 
 function swapToFallback(fallback: string) {
   return (event: React.SyntheticEvent<HTMLImageElement>) => {
@@ -83,6 +94,7 @@ export function LuxeTemplate({ store, products, customizations, previewMode, cat
     '<p>Hubungi admin toko untuk mengecek stok, shade, dan cara pakai produk.</p><p>Kami bantu pilihkan produk sesuai kebutuhan sebelum kamu order.</p>',
     'https://images.unsplash.com/photo-1596462502277-27bfdc40334a?q=80&w=800&auto=format&fit=crop',
     'https://images.unsplash.com/photo-1586495777744-4413f21062fa?q=80&w=800&auto=format&fit=crop',
+    'https://images.unsplash.com/photo-1522335789203-aabd1fc54bc9?q=80&w=1000&auto=format&fit=crop',
   ])
   const custom = (key: string) => {
     const value = customizations?.[key]
@@ -102,16 +114,20 @@ export function LuxeTemplate({ store, products, customizations, previewMode, cat
   // Customizations
   // Hero bento images: an explicit pick wins, then the store's own product
   // photos (so a bakery shows bread, not the template's makeup samples).
+  // Empty category = the template's own beauty demo; anything else gets neutral placeholders.
+  const isBeautyStore = !store.business_category || BEAUTY_CATEGORY.test(store.business_category)
+  const sampleImages = isBeautyStore ? BEAUTY_IMAGES : NEUTRAL_IMAGES
+  const FALLBACK_BENTO_IMAGE = sampleImages[0]
   const productPhotos = products.map((p) => sanitizeUrl(p.foto_url || '')).filter(Boolean) as string[]
   const productNames = products.filter((p) => sanitizeUrl(p.foto_url || '')).map((p) => p.nama)
   const customImg2 = sanitizeUrl(custom('hero.image2_url'))
   const customImg3 = sanitizeUrl(custom('hero.image3_url'))
   const bentoImg2 = customImg2 || productPhotos[0] || sanitizeUrl(store.hero_image_url || '') || FALLBACK_BENTO_IMAGE
-  const bentoImg3 = customImg3 || productPhotos[1] || productPhotos[0] || 'https://images.unsplash.com/photo-1586495777744-4413f21062fa?q=80&w=1000&auto=format&fit=crop'
+  const bentoImg3 = customImg3 || productPhotos[1] || productPhotos[0] || sampleImages[1]
   const bentoText2 = custom('hero.image2_title') || (!customImg2 && productNames[0]) || 'Produk pilihan'
   const bentoText3 = custom('hero.image3_title') || (!customImg3 && (productNames[1] || productNames[0])) || 'Favorit pelanggan'
   const bentoFallback2 = productPhotos[0] && productPhotos[0] !== bentoImg2 ? productPhotos[0] : FALLBACK_BENTO_IMAGE
-  const bentoFallback3 = productPhotos[1] && productPhotos[1] !== bentoImg3 ? productPhotos[1] : FALLBACK_BENTO_IMAGE
+  const bentoFallback3 = productPhotos[1] && productPhotos[1] !== bentoImg3 ? productPhotos[1] : sampleImages[1]
 
   const marqueeVisible = customizations?.['marquee.visible'] !== 'false'
   const marqueeText = custom('marquee.text') || 'INFO PRODUK - CEK STOK - ORDER VIA WHATSAPP -'
@@ -125,7 +141,7 @@ export function LuxeTemplate({ store, products, customizations, previewMode, cat
   const val3Desc = customizations?.['values.val3_desc'] || 'Pembeli bisa bertanya dulu, lalu mengirim ringkasan pesanan ke admin toko.'
   
   const ctaVisible = customizations?.['cta.visible'] !== 'false'
-  const ctaImg = sanitizeUrl(customizations?.['cta.image_url']) || '/template-previews/luxe-desktop.jpg'
+  const ctaImg = sanitizeUrl(custom('cta.image_url')) || productPhotos[2] || sampleImages[2]
   const ctaTitle = customizations?.['cta.title'] || 'Butuh rekomendasi produk?'
   const ctaDesc = custom('cta.description') ||`<p>Hubungi admin ${store.nama_toko} untuk mengecek stok, varian, dan detail produk.</p><p>Kami bantu pilihkan produk sesuai kebutuhan sebelum kamu order.</p>`
   
@@ -292,6 +308,7 @@ export function LuxeTemplate({ store, products, customizations, previewMode, cat
         previewMode={previewMode}
         tone="luxe"
         accentColor={accentColor}
+        neutralImagery={!isBeautyStore}
       />
 
       <footer>

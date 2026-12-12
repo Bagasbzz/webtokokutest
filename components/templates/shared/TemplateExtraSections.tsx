@@ -15,8 +15,18 @@ interface TemplateExtraSectionsProps {
   tone: TemplateTone
   accentColor?: string
   products?: PublicProduct[]
+  /** Use neutral placeholder images/copy instead of the tone's niche samples
+      (e.g. a bakery that picked the beauty-styled template). */
+  neutralImagery?: boolean
 }
 
+const NEUTRAL_IMAGES = [
+  'https://images.unsplash.com/photo-1607082348824-0a96f2a4b9da?q=80&w=1000&auto=format&fit=crop',
+  'https://images.unsplash.com/photo-1472851294608-062f824d29cc?q=80&w=1000&auto=format&fit=crop',
+  'https://images.unsplash.com/photo-1556740758-90de374c12ad?q=80&w=1000&auto=format&fit=crop',
+]
+const NEUTRAL_DOC_IMAGE = 'https://images.unsplash.com/photo-1555396273-367ea4eb4db5?q=80&w=1200&auto=format&fit=crop'
+const NEUTRAL_PROMO_COPY = 'Tambahkan penawaran singkat yang mudah dipahami pelanggan.'
 function pick(customizations: Record<string, string> | undefined, key: string, fallback = '') {
   const val = customizations?.[key]
   return val !== undefined && val !== null && val.trim() !== '' ? val : fallback
@@ -132,9 +142,17 @@ export function TemplateExtraSections({
   previewMode = false,
   tone,
   accentColor = '#16a34a',
+  neutralImagery = false,
 }: TemplateExtraSectionsProps) {
   const safeAccentColor = sanitizeColorValue(accentColor) || '#16a34a'
-  const toneCopy = getToneCopy(tone)
+  const toneCopy = neutralImagery ? { ...getToneCopy(tone), promoFallback: NEUTRAL_PROMO_COPY } : getToneCopy(tone)
+  // Sample images of the tone that the editor may have saved as real values;
+  // ignored when the store is outside that niche.
+  const toneSampleImages = new Set([...(DEFAULT_GALLERY_IMAGES[tone] || []), DEFAULT_DOC_IMAGES[tone]])
+  const pickImage = (key: string, fallback: string) => {
+    const value = pick(customizations, key, fallback)
+    return neutralImagery && toneSampleImages.has(value) ? fallback : value
+  }
   const promoVisible = visible(customizations, 'promo_banner.visible', true)
   const reviewsVisible = visible(customizations, 'reviews.visible', true)
   const galleryVisible = visible(customizations, 'gallery.visible', true)
@@ -157,10 +175,11 @@ export function TemplateExtraSections({
     ][index - 1]),
   })).filter(faq => faq.q || faq.a)
 
-  const defaultPromoFallbackImage = DEFAULT_DOC_IMAGES[tone] || ''
-  const promoImage = sanitizeUrl(pick(customizations, 'promo_banner.image_url', store.hero_image_url || defaultPromoFallbackImage))
+  const defaultPromoFallbackImage = (neutralImagery ? NEUTRAL_DOC_IMAGE : DEFAULT_DOC_IMAGES[tone]) || ''
+  const promoImage = sanitizeUrl(pickImage('promo_banner.image_url', store.hero_image_url || defaultPromoFallbackImage))
   const promoTitle = pick(customizations, 'promo_banner.title', 'Promo spesial minggu ini')
-  const promoDesc = pick(customizations, 'promo_banner.description', toneCopy.promoFallback)
+  const rawPromoDesc = pick(customizations, 'promo_banner.description', toneCopy.promoFallback)
+  const promoDesc = neutralImagery && rawPromoDesc === getToneCopy(tone).promoFallback ? NEUTRAL_PROMO_COPY : rawPromoDesc
   const promoCode = pick(customizations, 'promo_banner.code', 'WEBTOKOKU')
 
   const reviews = [1, 2, 3, 4, 5, 6]
@@ -175,10 +194,10 @@ export function TemplateExtraSections({
     .filter((item) => item.name || item.text)
 
   const galleryItems = [1, 2, 3].map((index) => {
-    const toneDefaults = DEFAULT_GALLERY_IMAGES[tone] || DEFAULT_GALLERY_IMAGES['butik']
+    const toneDefaults = neutralImagery ? NEUTRAL_IMAGES : (DEFAULT_GALLERY_IMAGES[tone] || DEFAULT_GALLERY_IMAGES['butik'])
     const fallbackImage = toneDefaults[index - 1] || ''
     return {
-      image: sanitizeUrl(pick(customizations, `gallery.image${index}_url`, fallbackImage)),
+      image: sanitizeUrl(pickImage(`gallery.image${index}_url`, fallbackImage)),
       caption: pick(customizations, `gallery.image${index}_caption`, ['Behind the scene', 'Produk favorit', 'Pesanan pelanggan'][index - 1]),
     }
   })
@@ -187,7 +206,7 @@ export function TemplateExtraSections({
   const youtubeSrc = youtubeEmbed(youtubeUrl)
   const articleTitle = pick(customizations, 'docs.article_title', 'Panduan memilih produk yang tepat')
   const articleUrl = sanitizeUrl(pick(customizations, 'docs.article_url'))
-  const docsImage = sanitizeUrl(pick(customizations, 'docs.image_url', DEFAULT_DOC_IMAGES[tone] || ''))
+  const docsImage = sanitizeUrl(pickImage('docs.image_url', (neutralImagery ? NEUTRAL_DOC_IMAGE : DEFAULT_DOC_IMAGES[tone]) || ''))
 
   const mapUrl = pick(customizations, 'location.map_url')
   const mapSrc = mapsEmbed(mapUrl)
