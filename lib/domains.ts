@@ -54,8 +54,8 @@ export function isPlatformHost(host: string): boolean {
   return isLocalHost(host) || isPrimaryDomain(host) || isLegacyVercelHost(host)
 }
 
-// Wildcard *.domain harus terdaftar di project Vercel dulu; sebelum itu subdomain toko 404,
-// jadi URL toko pakai path di domain utama.
+// Wildcard *.domain harus aktif di hosting dulu (DNS + SSL wildcard, di Vercel atau cPanel);
+// sebelum itu subdomain toko 404, jadi URL toko pakai path di domain utama.
 export const TENANT_SUBDOMAINS_ENABLED = process.env.NEXT_PUBLIC_TENANT_SUBDOMAINS === 'true'
 
 const RESERVED_STORE_SLUGS = new Set([
