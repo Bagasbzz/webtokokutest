@@ -37,7 +37,26 @@ export function ChatbotWidget({ storeId, storeSlug, botName, greeting }: Chatbot
   useEffect(() => {
     setMounted(true)
     setSessionId(getSessionId(storeSlug))
+    // The server keeps the conversation per session, so show the same history
+    // after a reload instead of a blank chat the bot still "remembers".
+    try {
+      const saved = JSON.parse(localStorage.getItem(`wtk_chat_log_${storeSlug}`) || '[]')
+      if (Array.isArray(saved)) {
+        setMessages(saved.filter((m: any) => (m?.role === 'user' || m?.role === 'assistant') && typeof m?.content === 'string'))
+      }
+    } catch {
+      // ignore corrupt or unavailable storage
+    }
   }, [storeSlug])
+
+  useEffect(() => {
+    if (!mounted) return
+    try {
+      localStorage.setItem(`wtk_chat_log_${storeSlug}`, JSON.stringify(messages.slice(-30)))
+    } catch {
+      // storage full or blocked: history just won't survive a reload
+    }
+  }, [messages, mounted, storeSlug])
 
   useEffect(() => {
     scrollRef.current?.scrollTo({ top: scrollRef.current.scrollHeight, behavior: 'smooth' })

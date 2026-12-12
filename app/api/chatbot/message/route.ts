@@ -95,9 +95,14 @@ export async function POST(request: NextRequest) {
     userMessage: trimmedMessage,
   })
 
+  // Both rows go in one insert, so a column default would give them the same
+  // created_at and the pair could come back swapped on the next turn. Give the
+  // reply an explicitly later timestamp.
+  const userAt = new Date()
+  const replyAt = new Date(userAt.getTime() + 1)
   await admin.from('chatbot_messages').insert([
-    { conversation_id: conversation.id, role: 'user', content: trimmedMessage },
-    { conversation_id: conversation.id, role: 'assistant', content: reply },
+    { conversation_id: conversation.id, role: 'user', content: trimmedMessage, created_at: userAt.toISOString() },
+    { conversation_id: conversation.id, role: 'assistant', content: reply, created_at: replyAt.toISOString() },
   ])
 
   return NextResponse.json({ reply, session_id: sessionId })

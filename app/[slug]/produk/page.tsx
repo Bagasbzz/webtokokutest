@@ -4,6 +4,7 @@ import { ProductsIndexClient } from '@/components/storefront/ProductsIndexClient
 import { getAllFeatureFlags } from '@/lib/feature-flags'
 import { getStoreBySlug, getStorePaymentMethods, getStoreProducts } from '@/lib/public-store'
 import { getStoreShippingSettings } from '@/lib/store-shipping'
+import { getChatbotPublicConfig } from '@/lib/ai-chat'
 import { applyPublicProductLimit, shouldShowWebtokokuWatermark } from '@/lib/plan'
 import type { Metadata } from 'next'
 import { getStorefrontUrl } from '@/lib/domains'
@@ -52,11 +53,12 @@ export default async function StoreProductsPage({ params }: { params: { slug: st
   const store = await getStoreBySlug(params.slug)
   if (!store) notFound()
 
-  const [products, paymentMethods, shippingSettings, featureFlags] = await Promise.all([
+  const [products, paymentMethods, shippingSettings, featureFlags, chatbot] = await Promise.all([
     getStoreProducts(store.id),
     getStorePaymentMethods(store.id),
     getStoreShippingSettings(store.id),
     getAllFeatureFlags(),
+    getChatbotPublicConfig(store.id),
   ])
   const visibleProducts = applyPublicProductLimit(products, store)
 
@@ -74,6 +76,7 @@ export default async function StoreProductsPage({ params }: { params: { slug: st
       }}
       featureFlags={featureFlags}
       showWatermark={shouldShowWebtokokuWatermark(store)}
+      chatbot={chatbot}
     >
       <ProductsIndexClient store={store} products={visibleProducts} />
     </CommerceLayer>

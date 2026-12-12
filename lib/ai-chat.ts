@@ -288,6 +288,27 @@ ${contextBlock}
 === END DATA TOKO ===`
 }
 
+// Keep history as clean user/assistant pairs: it must start with a user turn,
+// roles must alternate, and it must end with an assistant turn because the new
+// customer message is appended after it. Older rows saved with identical
+// timestamps can come back out of order, which otherwise makes the model
+// re-answer the previous question.
+function normalizeHistory(history: ChatMessage[]): ChatMessage[] {
+  const out: ChatMessage[] = []
+  for (const msg of history) {
+    if (msg.role !== 'user' && msg.role !== 'assistant') continue
+    if (!msg.content) continue
+    if (out.length === 0 && msg.role !== 'user') continue
+    if (out.length && out[out.length - 1].role === msg.role) {
+      out[out.length - 1] = msg
+      continue
+    }
+    out.push(msg)
+  }
+  while (out.length && out[out.length - 1].role !== 'assistant') out.pop()
+  return out
+}
+
 export async function callChatbot(params: {
   storeId: string
   settings: ChatbotSettings
@@ -305,7 +326,7 @@ export async function callChatbot(params: {
   }
 
   const trimmedMessage = params.userMessage.slice(0, MAX_USER_MESSAGE_CHARS)
-  const recentHistory = params.history.slice(-MAX_HISTORY_MESSAGES)
+  const recentHistory = normalizeHistory(params.history.slice(-MAX_HISTORY_MESSAGES))
 
   const messages: ChatMessage[] = [
     ...recentHistory,
