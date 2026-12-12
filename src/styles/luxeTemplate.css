@@ -144,7 +144,7 @@
 
     .template-root[data-template="luxe"] .hero-bento {
         width: calc(100vw - 32px) !important;
-        max-width: 420px !important;
+        max-width: 560px !important;
         margin-left: auto;
         margin-right: auto;
         grid-template-columns: minmax(0, 1fr);
