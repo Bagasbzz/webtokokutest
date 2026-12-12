@@ -51,7 +51,7 @@
   color: var(--gold) !important;
 }
 
-.template-root[data-template="butik"] * { margin: 0; padding: 0; box-sizing: border-box; }
+:where(.template-root[data-template="butik"]) * { margin: 0; padding: 0; box-sizing: border-box; }
 .template-root[data-template="butik"] { font-family: var(--font-body); background-color: var(--dark); color: var(--light); overflow-x: hidden; }
 .template-root[data-template="butik"] a { text-decoration: none; color: inherit; }
 

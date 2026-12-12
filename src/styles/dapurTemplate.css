@@ -42,7 +42,7 @@
   .template-root[data-template="dapur"] .f-grid { gap: 32px; }
 }
 
-.template-root[data-template="dapur"] * { margin: 0; padding: 0; box-sizing: border-box; }
+:where(.template-root[data-template="dapur"]) * { margin: 0; padding: 0; box-sizing: border-box; }
 .template-root[data-template="dapur"] { font-family: var(--font-body); color: var(--text-main); background: var(--soft-beige); overflow-x: hidden; }
 .template-root[data-template="dapur"] a { text-decoration: none; color: inherit; }
 
