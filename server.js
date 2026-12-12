@@ -8,7 +8,8 @@ const { createServer } = require('http')
 const next = require('next')
 
 const port = parseInt(process.env.PORT || '3000', 10)
-const hostname = process.env.HOSTNAME || '0.0.0.0'
+// Not HOSTNAME: Linux shells often export the machine name under that variable.
+const hostname = process.env.LISTEN_HOST || '0.0.0.0'
 
 const app = next({ dev: false, hostname, port })
 const handle = app.getRequestHandler()
