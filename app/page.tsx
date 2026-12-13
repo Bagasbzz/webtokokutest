@@ -587,6 +587,11 @@ function Footer() {
           <Link href="/auth/register">Buat Toko - Gratis!</Link>
           <Link href="/blog">Blog</Link>
         </div>
+        <div>
+          <strong>Legal</strong>
+          <Link href="/kebijakan-privasi">Kebijakan Privasi</Link>
+          <Link href="/syarat-ketentuan">Syarat &amp; Ketentuan</Link>
+        </div>
       </div>
     </footer>
   )

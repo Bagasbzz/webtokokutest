@@ -4,7 +4,7 @@ import { blogPosts } from '@/lib/blog'
 const baseUrl = 'https://www.webtokoku.com'
 
 export default function sitemap(): MetadataRoute.Sitemap {
-  const staticRoutes = ['', '/blog'].map(path => ({
+  const staticRoutes = ['', '/blog', '/kebijakan-privasi', '/syarat-ketentuan'].map(path => ({
     url: `${baseUrl}${path}`,
     lastModified: new Date(),
     changeFrequency: 'weekly' as const,
