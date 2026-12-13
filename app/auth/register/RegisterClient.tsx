@@ -7,6 +7,7 @@ import Script from 'next/script';
 import { ArrowLeft, CheckCircle2, Eye, EyeOff, Globe2, Package } from 'lucide-react';
 import { validatePassword, validateEmail, validatePhoneNumber } from '@/lib/auth-validation';
 import { WebtokokuLogo } from '@/components/brand/WebtokokuLogo';
+import { GoogleSignInButton } from '@/components/auth/GoogleSignInButton';
 import styles from './page.module.css';
 
 declare global {
@@ -165,6 +166,8 @@ export default function RegisterClient({ featureFlags }: { featureFlags: Record<
 
           {error && <div className={styles.error}>{error}</div>}
           {success && <div className={styles.success}>{success}</div>}
+
+          <GoogleSignInButton text="signup_with" onError={setError} />
 
           <form className={styles.form} onSubmit={handleRegister}>
             <div className={styles.twoColumn}>

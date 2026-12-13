@@ -7,6 +7,7 @@ import { ArrowLeft, CheckCircle2, Eye, EyeOff, MessageCircle, Package } from 'lu
 import { signIn } from '@/lib/auth';
 import { getMyStore } from '@/lib/store';
 import { WebtokokuLogo } from '@/components/brand/WebtokokuLogo';
+import { GoogleSignInButton } from '@/components/auth/GoogleSignInButton';
 import styles from './page.module.css';
 
 export default function LoginPage() {
@@ -96,6 +97,8 @@ export default function LoginPage() {
           </div>
 
           {error && <div className={styles.error}>{error}</div>}
+
+          <GoogleSignInButton text="signin_with" onError={setError} />
 
           <form className={styles.form} onSubmit={handleLogin}>
             <div className={styles.inputGroup}>
