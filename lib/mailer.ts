@@ -1,4 +1,6 @@
 import nodemailer, { type Transporter } from 'nodemailer'
+import { lookup } from 'dns/promises'
+import { isIP } from 'net'
 
 /**
  * Pengirim email lewat SMTP sendiri (mis. akun noreply@webtokoku.com di cPanel),
@@ -21,14 +23,32 @@ export function isMailerConfigured() {
   return Boolean(process.env.SMTP_HOST && process.env.SMTP_USER && process.env.SMTP_PASSWORD)
 }
 
-function getTransporter(): Transporter {
+/**
+ * Di hosting cPanel (CageFS) resolver c-ares yang dipakai nodemailer bisa gagal (EDNS),
+ * padahal getaddrinfo jalan. Jadi alamat IP dicari sendiri lewat dns.lookup; kalau tetap
+ * gagal, pakai 127.0.0.1 karena server email ada di mesin yang sama. Nama host tetap
+ * dipakai untuk verifikasi sertifikat TLS (servername).
+ */
+async function resolveSmtpAddress(host: string) {
+  if (isIP(host)) return host
+  try {
+    const { address } = await lookup(host, { family: 4 })
+    return address
+  } catch {
+    return '127.0.0.1'
+  }
+}
+
+async function getTransporter(): Promise<Transporter> {
   if (globalThis.__webtokokuMailer) return globalThis.__webtokokuMailer
 
+  const host = String(process.env.SMTP_HOST)
   const port = Number(process.env.SMTP_PORT || 465)
   const transporter = nodemailer.createTransport({
-    host: process.env.SMTP_HOST,
+    host: await resolveSmtpAddress(host),
     port,
     secure: port === 465,
+    tls: { servername: isIP(host) ? undefined : host },
     auth: {
       user: process.env.SMTP_USER,
       pass: process.env.SMTP_PASSWORD,
@@ -54,11 +74,18 @@ export async function sendMail(input: { to: string; subject: string; html: strin
   if (!isMailerConfigured()) {
     throw new Error('SMTP belum dikonfigurasi')
   }
-  await getTransporter().sendMail({
-    from: getEmailFrom(),
-    to: input.to,
-    subject: input.subject,
-    html: input.html,
-    text: input.text,
-  })
+  const transporter = await getTransporter()
+  try {
+    await transporter.sendMail({
+      from: getEmailFrom(),
+      to: input.to,
+      subject: input.subject,
+      html: input.html,
+      text: input.text,
+    })
+  } catch (err) {
+    // Buat ulang koneksi di percobaan berikutnya (mis. setelah password/env diganti).
+    globalThis.__webtokokuMailer = undefined
+    throw err
+  }
 }
