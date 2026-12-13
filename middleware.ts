@@ -18,7 +18,7 @@ export async function middleware(request: NextRequest) {
   const isStaticAsset = pathname.match(/\.(png|jpg|jpeg|gif|svg|ico|css|js|webp|avif|txt|xml)$/)
 
   if (!isStaticAsset) {
-    const PLATFORM_PATHS = ['/admin', '/admin694', '/dashboard', '/auth', '/onboarding', '/api', '/maintenance', '/demo', '/template-previews']
+    const PLATFORM_PATHS = ['/admin', '/admin694', '/dashboard', '/auth', '/onboarding', '/api', '/maintenance', '/demo', '/template-previews', '/uploads']
     const isPlatformPath = PLATFORM_PATHS.some(p => pathname === p || pathname.startsWith(p + '/'))
 
     if (tenantSlug && !isPlatformPath) {
@@ -46,7 +46,7 @@ export async function middleware(request: NextRequest) {
 
     if (host && !isPlatformHost(host)) {
       // Bypass platform-reserved paths even if host detection fails
-      const PLATFORM_PATHS = ['/admin', '/admin694', '/dashboard', '/auth', '/onboarding', '/api', '/maintenance', '/demo', '/template-previews']
+      const PLATFORM_PATHS = ['/admin', '/admin694', '/dashboard', '/auth', '/onboarding', '/api', '/maintenance', '/demo', '/template-previews', '/uploads']
       const isPlatformPath = PLATFORM_PATHS.some(p => pathname === p || pathname.startsWith(p + '/'))
       if (!isPlatformPath) {
         const rewriteUrl = request.nextUrl.clone()
@@ -173,6 +173,7 @@ function isPublicStoreSlug(slug: string): boolean {
     'inidemo',
     'demo',
     'template-previews',
+    'uploads',
   ].includes(slug)
 }
 

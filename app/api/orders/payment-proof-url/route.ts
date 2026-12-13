@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from 'next/server'
 import { createClient } from '@supabase/supabase-js'
 import { requireStoreOwner } from '@/lib/api-auth'
+import { createSignedObjectUrl } from '@/lib/file-storage'
 
 export async function GET(request: NextRequest) {
   const orderId = request.nextUrl.searchParams.get('order_id')
@@ -36,14 +37,11 @@ export async function GET(request: NextRequest) {
     return NextResponse.json({ error: 'Bukti bayar tidak tersedia' }, { status: 404 })
   }
 
-  const { data: signed, error: signError } = await adminClient
-    .storage
-    .from('proofs')
-    .createSignedUrl(order.bukti_storage_path, 60 * 10)
+  const signedUrl = await createSignedObjectUrl('proofs', order.bukti_storage_path, 60 * 10)
 
-  if (signError || !signed?.signedUrl) {
+  if (!signedUrl) {
     return NextResponse.json({ error: 'Gagal membuat link bukti bayar' }, { status: 500 })
   }
 
-  return NextResponse.json({ url: signed.signedUrl })
+  return NextResponse.json({ url: signedUrl })
 }

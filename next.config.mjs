@@ -42,6 +42,15 @@ const nextConfig = {
         protocol: 'https',
         hostname: '*.supabase.com',
       },
+      // Uploads saved on the server disk (STORAGE_DRIVER=local), /uploads/...
+      {
+        protocol: 'https',
+        hostname: 'webtokoku.com',
+      },
+      {
+        protocol: 'https',
+        hostname: '*.webtokoku.com',
+      },
     ],
   },
 };

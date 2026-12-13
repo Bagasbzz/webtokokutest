@@ -80,3 +80,6 @@ Thumbs.db
 
 # env cPanel yang diisi manual
 ENV-CPANEL.txt
+
+# uploads saved locally (STORAGE_DRIVER=local)
+/storage-uploads/

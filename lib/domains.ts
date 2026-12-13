@@ -75,6 +75,7 @@ const RESERVED_STORE_SLUGS = new Set([
   'robots',
   'sitemap',
   'favicon',
+  'uploads',
 ])
 
 export const STORE_SLUG_PATTERN = /^[a-z0-9](?:[a-z0-9-]{1,48}[a-z0-9])$/

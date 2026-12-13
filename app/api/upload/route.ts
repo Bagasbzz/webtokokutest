@@ -1,10 +1,10 @@
 import { createServerClient } from '@supabase/ssr'
 import { cookies } from 'next/headers'
-import { createClient } from '@supabase/supabase-js'
 import { NextRequest, NextResponse } from 'next/server'
 import { IMAGE_UPLOAD } from '@/lib/upload-limits'
 import { checkRateLimit, rateLimitResponse } from '@/lib/rate-limit'
 import { processImageUpload, safeStorageSegment } from '@/lib/upload-security'
+import { getPublicObjectUrl, getStorageDriver, putObject } from '@/lib/file-storage'
 
 export const runtime = 'nodejs'
 
@@ -79,14 +79,9 @@ export async function POST(req: NextRequest) {
       }
     }
 
-    if (!process.env.SUPABASE_SERVICE_ROLE_KEY) {
+    if (getStorageDriver() === 'supabase' && !process.env.SUPABASE_SERVICE_ROLE_KEY) {
       return NextResponse.json({ error: 'Konfigurasi upload belum lengkap: SUPABASE_SERVICE_ROLE_KEY belum diset.' }, { status: 500 })
     }
-
-    const adminClient = createClient(
-      process.env.NEXT_PUBLIC_SUPABASE_URL!,
-      process.env.SUPABASE_SERVICE_ROLE_KEY
-    )
 
     const processed = await processImageUpload(file, {
       maxOriginalBytes: IMAGE_UPLOAD.maxOriginalBytes,
@@ -105,25 +100,14 @@ export async function POST(req: NextRequest) {
     const ownerPath = safeStorageSegment(isOnboardingUpload ? user.id : storeId)
     const filePath = `${ownerPath}/${folder}/${crypto.randomUUID()}.${processed.extension}`
 
-    const { error: uploadError } = await adminClient.storage
-      .from('editor-images')
-      .upload(filePath, processed.buffer, {
-        contentType: processed.contentType,
-        cacheControl: '3600',
-        upsert: false
-      })
+    const { error: uploadError } = await putObject('editor-images', filePath, processed.buffer, processed.contentType)
 
     if (uploadError) {
       console.error('Storage Error:', uploadError)
-      return NextResponse.json({ error: uploadError.message }, { status: 500 })
+      return NextResponse.json({ error: uploadError }, { status: 500 })
     }
 
-    // Ambil Public URL
-    const { data: { publicUrl } } = adminClient.storage
-      .from('editor-images')
-      .getPublicUrl(filePath)
-
-    return NextResponse.json({ url: publicUrl })
+    return NextResponse.json({ url: getPublicObjectUrl('editor-images', filePath) })
 
   } catch (err: any) {
     console.error('Upload API Error:', err)

@@ -3,6 +3,7 @@ import { createClient as createServiceClient } from '@supabase/supabase-js'
 import { createClient as createServerSupabaseClient } from '@/lib/supabase/server'
 import { checkRateLimit, rateLimitResponse } from '@/lib/rate-limit'
 import { processImageUpload, safeStorageSegment } from '@/lib/upload-security'
+import { getPublicObjectUrl, putObject } from '@/lib/file-storage'
 
 export const runtime = 'nodejs'
 
@@ -76,25 +77,16 @@ export async function POST(request: NextRequest) {
     const safeStoreId = safeStorageSegment(storeId)
     const fileName = `qris/${safeStoreId}/${crypto.randomUUID()}.${processed.extension}`
 
-    const { error: uploadError } = await serviceClient
-      .storage
-      .from('payment-methods')
-      .upload(fileName, processed.buffer, {
-        contentType: processed.contentType,
-        upsert: false,
-      })
+    const { error: uploadError } = await putObject('payment-methods', fileName, processed.buffer, processed.contentType)
 
     if (uploadError) {
       return NextResponse.json(
-        { error: 'Gagal upload gambar: ' + uploadError.message },
+        { error: 'Gagal upload gambar: ' + uploadError },
         { status: 500 }
       )
     }
 
-    const { data: { publicUrl } } = serviceClient
-      .storage
-      .from('payment-methods')
-      .getPublicUrl(fileName)
+    const publicUrl = getPublicObjectUrl('payment-methods', fileName)
 
     const { data: existingMethod, error: existingError } = await serviceClient
       .from('payment_methods')

@@ -51,6 +51,26 @@ BEHIND_CLOUDFLARE=
 
 `BEHIND_CLOUDFLARE=true` hanya kalau domain diproksi Cloudflare.
 
+### Foto upload disimpan di disk hosting
+
+Di cPanel, foto produk/toko, QRIS, dan bukti bayar disimpan di disk server,
+bukan di Supabase Storage:
+
+```
+STORAGE_DRIVER=local
+UPLOAD_DIR=/home/USER/webtokoku-uploads
+UPLOAD_SIGNING_SECRET=<string acak panjang>
+```
+
+- `UPLOAD_DIR` **harus di luar** Application root, supaya tidak ikut terhapus
+  atau tertimpa saat deploy. Buat foldernya sekali:
+  `mkdir -p /home/USER/webtokoku-uploads`.
+- File disajikan aplikasi lewat `https://www.webtokoku.com/uploads/...`.
+  Bukti bayar bersifat privat dan hanya bisa dibuka lewat link bertanda tangan
+  dari dashboard seller.
+- Masukkan folder `UPLOAD_DIR` ke backup rutin cPanel.
+- Foto lama yang sudah ada di Supabase tetap tampil (URL-nya tidak berubah).
+
 ## 3. Build & deploy (manual atau CI/CD)
 
 Lewat SSH di Application root:

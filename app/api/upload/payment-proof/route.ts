@@ -2,6 +2,7 @@ import { NextRequest, NextResponse } from 'next/server'
 import { createClient } from '@supabase/supabase-js'
 import { checkRateLimit, rateLimitResponse } from '@/lib/rate-limit'
 import { processImageUpload, safeStorageSegment } from '@/lib/upload-security'
+import { putObject } from '@/lib/file-storage'
 
 export const runtime = 'nodejs'
 
@@ -106,19 +107,12 @@ export async function POST(request: NextRequest) {
     const safeOrderId = safeStorageSegment(order.id)
     const fileName = `payment-proofs/${safeStoreId}/${safeOrderId}/${crypto.randomUUID()}.${processed.extension}`
 
-    // Upload to Supabase Storage
-    const { error: uploadError } = await supabase
-      .storage
-      .from('proofs')
-      .upload(fileName, processed.buffer, {
-        contentType: processed.contentType,
-        upsert: false
-      })
+    const { error: uploadError } = await putObject('proofs', fileName, processed.buffer, processed.contentType)
 
     if (uploadError) {
       console.error('Upload error:', uploadError)
       return NextResponse.json(
-        { error: 'Gagal upload file: ' + uploadError.message },
+        { error: 'Gagal upload file: ' + uploadError },
         { status: 500 }
       )
     }
