@@ -22,7 +22,7 @@ export async function verifyTurnstileToken(token: string) {
   }
 
   if (!token) {
-    return { success: false, error: 'CAPTCHA token is missing' };
+    return { success: false, error: 'Selesaikan CAPTCHA dulu.' };
   }
 
   try {
@@ -39,9 +39,13 @@ export async function verifyTurnstileToken(token: string) {
     
     if (outcome.success) {
       return { success: true };
-    } else {
-      return { success: false, error: 'CAPTCHA verification failed' };
     }
+    const codes: string[] = Array.isArray(outcome['error-codes']) ? outcome['error-codes'] : [];
+    if (codes.some((c) => c.includes('secret'))) {
+      console.error('Turnstile secret ditolak Cloudflare:', codes.join(','));
+      return { success: false, error: 'Konfigurasi CAPTCHA belum benar. Hubungi admin.' };
+    }
+    return { success: false, error: 'Verifikasi CAPTCHA gagal. Muat ulang halaman lalu coba lagi.' };
   } catch (err) {
     console.error('Turnstile verification error:', err);
     return { success: false, error: 'Internal CAPTCHA verification error' };
