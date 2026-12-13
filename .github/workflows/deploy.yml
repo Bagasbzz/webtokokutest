@@ -40,6 +40,7 @@ jobs:
           NEXT_PUBLIC_TENANT_SUBDOMAINS: 'true'
           NEXT_PUBLIC_WEBTOKOKU_ADMIN_WA: '6285830145032'
           NEXT_PUBLIC_GOOGLE_CLIENT_ID: 113906861181-5skfele9jn6a6snu7og0up6u0j89lejn.apps.googleusercontent.com
+          NEXT_PUBLIC_TURNSTILE_SITE_KEY: 0x4AAAAAAAGtgt-e4KCX7LRXb
 
       - name: 📁 Prepare cPanel Bundle
         run: |
