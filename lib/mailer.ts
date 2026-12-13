@@ -11,7 +11,7 @@ import { isIP } from 'net'
  *   SMTP_PORT      465 (SSL) atau 587 (STARTTLS). Default 465.
  *   SMTP_USER      mis. noreply@webtokoku.com
  *   SMTP_PASSWORD  password akun email tersebut
- *   EMAIL_FROM     opsional, default "WebTokoku <SMTP_USER>"
+ *   EMAIL_FROM     opsional, default "WebTokoku <SMTP_USER>". Boleh nama saja.
  */
 
 declare global {
@@ -23,42 +23,55 @@ export function isMailerConfigured() {
   return Boolean(process.env.SMTP_HOST && process.env.SMTP_USER && process.env.SMTP_PASSWORD)
 }
 
+type Candidate = { address: string; port: number }
+
 /**
- * Di hosting cPanel (CageFS) resolver c-ares yang dipakai nodemailer bisa gagal (EDNS),
- * padahal getaddrinfo jalan. Jadi alamat IP dicari sendiri lewat dns.lookup; kalau tetap
- * gagal, pakai 127.0.0.1 karena server email ada di mesin yang sama. Nama host tetap
- * dipakai untuk verifikasi sertifikat TLS (servername).
+ * Di hosting cPanel (CageFS + firewall) koneksi SMTP keluar dari aplikasi bisa gagal:
+ * resolver c-ares nodemailer kena EDNS, atau koneksi ke IP publik sendiri diblokir.
+ * Server email ada di mesin yang sama, jadi beberapa jalur dicoba berurutan.
+ * Nama host tetap dipakai untuk verifikasi sertifikat TLS (servername).
  */
-async function resolveSmtpAddress(host: string) {
-  if (isIP(host)) return host
-  try {
-    const { address } = await lookup(host, { family: 4 })
-    return address
-  } catch {
-    return '127.0.0.1'
+async function candidates(host: string, port: number): Promise<Candidate[]> {
+  const list: Candidate[] = []
+  if (isIP(host)) {
+    list.push({ address: host, port })
+  } else {
+    try {
+      const { address } = await lookup(host, { family: 4 })
+      list.push({ address, port })
+    } catch {
+      // lanjut ke jalur lokal
+    }
   }
+  for (const p of [port, 465, 587, 25]) list.push({ address: '127.0.0.1', port: p })
+  const seen = new Set<string>()
+  return list.filter((c) => {
+    const key = `${c.address}:${c.port}`
+    if (seen.has(key)) return false
+    seen.add(key)
+    return true
+  })
 }
 
-async function getTransporter(): Promise<Transporter> {
-  if (globalThis.__webtokokuMailer) return globalThis.__webtokokuMailer
-
-  const host = String(process.env.SMTP_HOST)
-  const port = Number(process.env.SMTP_PORT || 465)
-  const transporter = nodemailer.createTransport({
-    host: await resolveSmtpAddress(host),
-    port,
-    secure: port === 465,
+function createTransport(host: string, c: Candidate) {
+  return nodemailer.createTransport({
+    host: c.address,
+    port: c.port,
+    secure: c.port === 465,
+    requireTLS: c.port === 587,
     tls: { servername: isIP(host) ? undefined : host },
     auth: {
       user: process.env.SMTP_USER,
       pass: process.env.SMTP_PASSWORD,
     },
-    connectionTimeout: 15_000,
-    greetingTimeout: 15_000,
+    connectionTimeout: 10_000,
+    greetingTimeout: 10_000,
     socketTimeout: 20_000,
   })
-  globalThis.__webtokokuMailer = transporter
-  return transporter
+}
+
+function isConnectionError(err: any) {
+  return ['ESOCKET', 'ECONNECTION', 'ETIMEDOUT', 'EDNS', 'ECONNREFUSED'].includes(err?.code)
 }
 
 export function getEmailFrom() {
@@ -74,18 +87,41 @@ export async function sendMail(input: { to: string; subject: string; html: strin
   if (!isMailerConfigured()) {
     throw new Error('SMTP belum dikonfigurasi')
   }
-  const transporter = await getTransporter()
-  try {
-    await transporter.sendMail({
-      from: getEmailFrom(),
-      to: input.to,
-      subject: input.subject,
-      html: input.html,
-      text: input.text,
-    })
-  } catch (err) {
-    // Buat ulang koneksi di percobaan berikutnya (mis. setelah password/env diganti).
-    globalThis.__webtokokuMailer = undefined
-    throw err
+  const message = {
+    from: getEmailFrom(),
+    to: input.to,
+    subject: input.subject,
+    html: input.html,
+    text: input.text,
   }
+
+  if (globalThis.__webtokokuMailer) {
+    try {
+      await globalThis.__webtokokuMailer.sendMail(message)
+      return
+    } catch (err) {
+      globalThis.__webtokokuMailer = undefined
+      if (!isConnectionError(err)) throw err
+    }
+  }
+
+  const host = String(process.env.SMTP_HOST)
+  const port = Number(process.env.SMTP_PORT || 465)
+  const errors: string[] = []
+  let lastError: any = null
+  for (const c of await candidates(host, port)) {
+    const transporter = createTransport(host, c)
+    try {
+      await transporter.sendMail(message)
+      globalThis.__webtokokuMailer = transporter
+      return
+    } catch (err: any) {
+      lastError = err
+      errors.push(`${c.address}:${c.port} ${err?.code || ''} ${String(err?.message || '').slice(0, 80)}`)
+      if (!isConnectionError(err)) break // mis. EAUTH: password salah, jalur lain tidak membantu
+    }
+  }
+  const error: any = new Error(errors.join(' | '))
+  error.code = lastError?.code
+  throw error
 }
