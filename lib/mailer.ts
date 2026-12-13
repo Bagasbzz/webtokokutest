@@ -42,7 +42,12 @@ function getTransporter(): Transporter {
 }
 
 export function getEmailFrom() {
-  return process.env.EMAIL_FROM || `WebTokoku <${process.env.SMTP_USER}>`
+  const from = (process.env.EMAIL_FROM || '').trim()
+  const user = process.env.SMTP_USER
+  if (!from) return `WebTokoku <${user}>`
+  // EMAIL_FROM boleh cuma nama ("WebTokoku"); alamatnya diambil dari SMTP_USER.
+  if (!from.includes('@')) return `${from.replace(/[<>"]/g, '')} <${user}>`
+  return from
 }
 
 export async function sendMail(input: { to: string; subject: string; html: string; text: string }) {
