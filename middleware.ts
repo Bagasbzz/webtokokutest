@@ -149,7 +149,16 @@ export async function middleware(request: NextRequest) {
 
     // Refresh session if needed
     try {
-      await supabase.auth.getUser()
+      const { data: { user } } = await supabase.auth.getUser()
+
+      // Akun baru wajib verifikasi email (kode OTP) sebelum masuk dashboard/onboarding.
+      const needsEmailVerification = user?.app_metadata?.wt_email_verified === false
+      const isGatedPath = ['/dashboard', '/onboarding'].some(p => pathname === p || pathname.startsWith(p + '/'))
+      if (needsEmailVerification && isGatedPath) {
+        const redirect = NextResponse.redirect(new URL('/auth/verify-email', request.url))
+        response.cookies.getAll().forEach(cookie => redirect.cookies.set(cookie))
+        return redirect
+      }
     } catch (err) {
       console.error('[Middleware] Error fetching user session:', err)
     }

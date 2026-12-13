@@ -95,6 +95,15 @@ export default function RegisterClient({ featureFlags }: { featureFlags: Record<
       }
 
       const { data } = result;
+
+      if (data?.session && result.verify_email) {
+        setSuccess('Akun dibuat. Kami kirim kode verifikasi ke email kamu.');
+        setTimeout(() => {
+          router.push('/auth/verify-email');
+        }, 1200);
+        return;
+      }
+
       setSuccess('Akun dibuat. Cek email atau masuk untuk lanjut.');
       
       // Auto redirect

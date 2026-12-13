@@ -6,6 +6,8 @@ import { validatePassword, validateEmail, validatePhoneNumber } from '@/lib/auth
 import { verifyTurnstileToken } from '@/lib/turnstile';
 import { isFeatureEnabled } from '@/lib/feature-flags';
 import { checkRateLimit, rateLimitResponse } from '@/lib/rate-limit';
+import { isMailerConfigured } from '@/lib/mailer';
+import { EMAIL_VERIFIED_FLAG, issueOtp } from '@/lib/email-otp';
 
 export async function POST(request: Request) {
   try {
@@ -78,8 +80,10 @@ export async function POST(request: Request) {
 
     // 4. Insert into sellers table. Pakai service role: saat konfirmasi email aktif belum ada sesi,
     //    sehingga insert lewat sesi user ditolak RLS.
+    let verifyEmail = false;
     if (data.user) {
-      const { error: insertError } = await createAdminClient()
+      const admin = createAdminClient();
+      const { error: insertError } = await admin
         .from('sellers')
         .insert({
           user_id: data.user.id,
@@ -97,9 +101,28 @@ export async function POST(request: Request) {
           error: 'Akun berhasil dibuat tapi gagal menyimpan profil. Silakan hubungi admin.' 
         }, { status: 500 });
       }
+
+      // 5. Verifikasi email pakai kode OTP dari email kita sendiri (SMTP cPanel).
+      //    Kalau SMTP belum diisi, akun langsung aktif seperti sebelumnya.
+      if (isMailerConfigured()) {
+        const { data: updated, error: flagError } = await admin.auth.admin.updateUserById(data.user.id, {
+          app_metadata: { [EMAIL_VERIFIED_FLAG]: false },
+        });
+        if (flagError) {
+          console.error('Register: gagal menandai email belum terverifikasi:', flagError.message);
+        } else {
+          verifyEmail = true;
+          try {
+            await issueOtp(updated.user, 'signup');
+          } catch (otpError: any) {
+            // User masih bisa minta kirim ulang dari halaman verifikasi.
+            console.error('Register: gagal kirim kode OTP:', otpError?.message || otpError);
+          }
+        }
+      }
     }
 
-    return NextResponse.json({ data, error: null });
+    return NextResponse.json({ data, verify_email: verifyEmail, error: null });
   } catch (err: any) {
     console.error('Registration API error:', err);
     return NextResponse.json({ error: 'Terjadi kesalahan server saat registrasi' }, { status: 500 });

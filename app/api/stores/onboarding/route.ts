@@ -56,6 +56,10 @@ export async function POST(request: Request) {
       return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
     }
 
+    if (user.app_metadata?.wt_email_verified === false) {
+      return NextResponse.json({ error: 'Verifikasi email dulu sebelum membuat toko.' }, { status: 403 });
+    }
+
     // 2. Get Seller ID (buat profil dari metadata pendaftaran kalau dulu gagal tersimpan)
     const adminClient = createAdminClient();
     let { data: seller } = await adminClient
