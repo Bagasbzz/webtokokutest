@@ -1,0 +1,100 @@
+name: Deploy to Server via SSH
+
+on:
+  push:
+    branches:
+      - research-baseline
+  workflow_dispatch:
+
+jobs:
+  deploy:
+    name: Build & Deploy via SSH
+    runs-on: ubuntu-latest
+    environment: SSH_SERVER
+    concurrency:
+      group: deploy-cpanel
+      cancel-in-progress: false
+
+    steps:
+      - name: 🚚 Checkout Repository
+        uses: actions/checkout@v4
+
+      - name: 🟢 Setup Node.js 20
+        uses: actions/setup-node@v4
+        with:
+          node-version: 20
+          cache: 'npm'
+
+      - name: 📦 Install Dependencies
+        run: npm ci
+
+      - name: 🏗️ Build Next.js
+        run: npm run build
+        env:
+          NODE_ENV: production
+          NEXT_TELEMETRY_DISABLED: '1'
+          # Nilai NEXT_PUBLIC_* ikut terkirim ke browser (publik), jadi aman ditulis langsung.
+          NEXT_PUBLIC_SUPABASE_URL: https://gjczeeafwucmabiwpoha.supabase.co
+          NEXT_PUBLIC_SUPABASE_ANON_KEY: sb_publishable_90wiUPYa0GZBbihEQwCNfA_gghMJxdo
+          NEXT_PUBLIC_PRIMARY_DOMAIN: webtokoku.com
+          NEXT_PUBLIC_TENANT_SUBDOMAINS: 'true'
+          NEXT_PUBLIC_WEBTOKOKU_ADMIN_WA: '6285830145032'
+
+      - name: 📁 Prepare cPanel Bundle
+        run: |
+          mkdir -p deploy/tmp
+
+          # Salin hasil build .next (tanpa cache), static public, config, dan startup file server.js
+          cp -r .next deploy/
+          rm -rf deploy/.next/cache
+          cp -r public deploy/
+          cp package.json package-lock.json server.js next.config.mjs deploy/
+
+          # Buat trigger restart Passenger
+          touch deploy/tmp/restart.txt
+
+          # Kompresi ke tar.gz (hemat bandwidth & menjaga permission file Linux)
+          cd deploy && tar -czf ../deploy.tar.gz . && cd ..
+
+      - name: 🚀 Transfer Bundle via SCP
+        uses: appleboy/scp-action@v0.1.7
+        with:
+          host: ${{ secrets.SSH_HOST }}
+          username: ${{ secrets.SSH_USER }}
+          password: ${{ secrets.SSH_PASSWORD }}
+          port: ${{ secrets.SSH_PORT || 22 }}
+          source: "deploy.tar.gz"
+          target: ${{ secrets.SSH_DIR }}
+
+      - name: ⚡ Extract, Install Prod Deps & Restart Passenger via SSH
+        uses: appleboy/ssh-action@v1.2.0
+        with:
+          host: ${{ secrets.SSH_HOST }}
+          username: ${{ secrets.SSH_USER }}
+          password: ${{ secrets.SSH_PASSWORD }}
+          port: ${{ secrets.SSH_PORT || 22 }}
+          script: |
+            set -e
+            cd ${{ secrets.SSH_DIR }}
+
+            # Hapus build lama agar tidak ada chunk usang, lalu extract tanpa menimpa .env.production / node_modules
+            rm -rf .next
+            tar -xzf deploy.tar.gz
+            rm -f deploy.tar.gz
+
+            # Aktifkan nodevenv cPanel jika secret CPANEL_NODEVENV diisi, lalu install production dependencies (pakai npm install, bukan npm ci)
+            if [ -n "${{ secrets.CPANEL_NODEVENV }}" ] && [ -f "${{ secrets.CPANEL_NODEVENV }}/bin/activate" ]; then
+              source "${{ secrets.CPANEL_NODEVENV }}/bin/activate"
+            fi
+
+            if command -v npm >/dev/null 2>&1; then
+              npm install --omit=dev --no-audit --no-fund
+            else
+              echo "WARNING: npm tidak ditemukan di PATH. Set secret CPANEL_NODEVENV atau jalankan Run NPM Install di cPanel."
+            fi
+
+            # Pastikan folder tmp ada dan sentuh restart.txt untuk reload Node.js Passenger
+            mkdir -p tmp
+            touch tmp/restart.txt
+
+            echo "✓ Deployment complete! Node.js Passenger restarted."
