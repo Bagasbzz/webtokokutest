@@ -43,7 +43,7 @@ export async function POST(request: Request) {
     }
   } catch (err: any) {
     console.error('[password/forgot] gagal:', err?.message || err)
-    return NextResponse.json({ error: 'Gagal mengirim kode. Coba lagi sebentar.', code: err?.code || null, detail: String(err?.message || '').slice(0, 500) }, { status: 500 })
+    return NextResponse.json({ error: 'Gagal mengirim kode. Coba lagi sebentar.', code: err?.code || null }, { status: 500 })
   }
 
   return NextResponse.json({ ok: true, mode: 'otp' })
