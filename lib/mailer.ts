@@ -59,7 +59,12 @@ function createTransport(host: string, c: Candidate) {
     port: c.port,
     secure: c.port === 465,
     requireTLS: c.port === 587,
-    tls: { servername: isIP(host) ? undefined : host },
+    // Ke 127.0.0.1 lalu lintasnya tidak keluar mesin, sedangkan Exim lokal memakai
+    // sertifikat hostname server (bukan mail.<domain>), jadi verifikasi sertifikat
+    // hanya dilewati untuk loopback.
+    tls: c.address === '127.0.0.1'
+      ? { rejectUnauthorized: false }
+      : { servername: isIP(host) ? undefined : host },
     auth: {
       user: process.env.SMTP_USER,
       pass: process.env.SMTP_PASSWORD,
