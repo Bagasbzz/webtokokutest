@@ -21,5 +21,5 @@ export default async function OnboardingPage() {
 
   const featureFlags = await getAllFeatureFlags()
 
-  return <OnboardingClient featureFlags={featureFlags} />
+  return <OnboardingClient featureFlags={featureFlags} userEmail={user.email || null} />
 }

@@ -280,7 +280,7 @@ function RegionCombobox({
   )
 }
 
-export default function OnboardingClient({ featureFlags }: { featureFlags: Record<string, boolean> }) {
+export default function OnboardingClient({ featureFlags, userEmail }: { featureFlags: Record<string, boolean>; userEmail?: string | null }) {
   const router = useRouter()
   const supabase = useMemo(() => createClient(), [])
 
@@ -531,7 +531,15 @@ export default function OnboardingClient({ featureFlags }: { featureFlags: Recor
       <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;600;700;800&family=Inter:wght@400;500;600&display=swap" rel="stylesheet" />
       <nav className={styles.navbar}>
         <Link href="/" className={styles.logo}>webtokoku</Link>
-        <span className={styles.beta}>Setup toko</span>
+        <span style={{ display: 'flex', alignItems: 'center', gap: 12, fontSize: 13, color: '#57534e' }}>
+          {userEmail && (
+            <span>
+              Masuk sebagai <strong>{userEmail}</strong> ·{' '}
+              <a href="/auth/logout" style={{ color: 'inherit', textDecoration: 'underline' }}>Ganti akun</a>
+            </span>
+          )}
+          <span className={styles.beta}>Setup toko</span>
+        </span>
       </nav>
 
       <main className={styles.main}>

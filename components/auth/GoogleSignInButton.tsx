@@ -65,6 +65,8 @@ export function GoogleSignInButton({ text = 'continue_with', onError }: Props) {
           onError?.(null);
           try {
             const supabase = createClient();
+            // Buang sesi lama (mis. akun lain) dulu supaya cookie-nya tidak tercampur.
+            await supabase.auth.signOut({ scope: 'local' }).catch(() => null);
             const { data, error } = await supabase.auth.signInWithIdToken({
               provider: 'google',
               token: response.credential,
