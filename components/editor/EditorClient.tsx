@@ -100,14 +100,26 @@ export function EditorClient({
   // iframe preview updates, quick edit, undo/redo, and publish all flow through it.
   const { 
     state: formData, 
-    setPresent: setFormData, 
-    undo, 
-    redo, 
-    commit: commitHistory, 
+    setPresent: setFormData,
+    undo: undoHistory,
+    redo: redoHistory,
+    commit: commitHistory,
     reset: resetHistory,
-    canUndo, 
-    canRedo 
+    canUndo,
+    canRedo
   } = useEditorHistory<Record<string, string>>(savedCustomizations)
+
+  // Batalkan commit tertunda dari ketikan terakhir supaya Undo tidak
+  // langsung "dibatalkan" lagi oleh timer history yang masih jalan.
+  const historyTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null)
+  const undo = useCallback(() => {
+    if (historyTimerRef.current) clearTimeout(historyTimerRef.current)
+    undoHistory()
+  }, [undoHistory])
+  const redo = useCallback(() => {
+    if (historyTimerRef.current) clearTimeout(historyTimerRef.current)
+    redoHistory()
+  }, [redoHistory])
 
   const [lastSaved, setLastSaved] = useState<Record<string, string>>(savedCustomizations)
   const [errors, setErrors] = useState<Record<string, string>>({})
@@ -125,6 +137,7 @@ export function EditorClient({
   const [draftBanner, setDraftBanner] = useState<{ age: string; data: any } | null>(null)
   
   const [isRevisionOpen, setIsRevisionOpen] = useState(false)
+  const [revisionRefreshKey, setRevisionRefreshKey] = useState(0)
   const [isRestoring, setIsRestoring] = useState(false)
   const [confirmModal, setConfirmModal] = useState<{ title: string; message: string; onConfirm: () => void } | null>(null)
 
@@ -146,7 +159,6 @@ export function EditorClient({
 
   const previewRef = useRef<PreviewFrameHandle>(null)
   const draftTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null)
-  const historyTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null)
   const lastPostedPreviewRef = useRef('')
   // formDataRef menjaga agar callback async (termasuk listener PREVIEW_READY)
   // selalu membaca nilai formData terbaru, bukan nilai yang tertangkap saat closure dibuat.
@@ -529,6 +541,7 @@ export function EditorClient({
       clearDraft(storeId)
       setDraftBanner(null)
       setIsLive(true)
+      setRevisionRefreshKey(k => k + 1)
       setToast({ type: 'success', msg: `Berhasil dipublikasikan (Revisi #${json.revision_number})` })
       
       setTimeout(() => {
@@ -680,6 +693,7 @@ export function EditorClient({
         onClose={() => setIsRevisionOpen(false)}
         onRestore={handleRestoreRevision}
         isRestoring={isRestoring}
+        refreshKey={revisionRefreshKey}
       />
 
       {/* Draft Banner */}

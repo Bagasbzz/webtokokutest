@@ -9,6 +9,8 @@
  *    tetap ditampilkan di navbar.
  */
 
+import { isSampleReview } from './sample-reviews'
+
 export interface NavItem {
   label: string
   href: string
@@ -23,7 +25,13 @@ export function getNavItems(storeSlug: string, customizations: Record<string, st
   // Cek visibilitas tiap section (default true jika belum diset)
   const masterpieceVisible = customizations?.['masterpiece.visible'] !== 'false'
   const promoVisible = customizations?.['promo_banner.visible'] !== 'false'
-  const reviewsVisible = customizations?.['reviews.visible'] !== 'false'
+  // Ulasan contoh bawaan template disembunyikan di toko aktif, jadi menu
+  // "Testimoni" hanya muncul kalau ada ulasan asli (atau di toko demo).
+  const hasRealReviews = storeSlug.startsWith('demo/') || [1, 2, 3, 4, 5, 6].some((i) => {
+    const text = customizations?.[`reviews.item${i}_text`]
+    return !!text && text.trim() !== '' && !isSampleReview(text)
+  })
+  const reviewsVisible = customizations?.['reviews.visible'] !== 'false' && hasRealReviews
   const galleryVisible = customizations?.['gallery.visible'] !== 'false'
   const docsVisible = customizations?.['docs.visible'] !== 'false'
   const locationVisible = customizations?.['location.visible'] !== 'false'

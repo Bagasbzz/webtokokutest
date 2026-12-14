@@ -115,15 +115,18 @@ export function mergeWithDefaults(
   // di skema editable-nya -- kalau tidak, nanti ditolak API saat disimpan utuh
   // karena dianggap "Field kustomisasi tidak diizinkan" (contoh: luxe tidak punya hero.image_url).
   const hasField = (key: string) => allowedKeys.has(key)
+  // Judul/subjudul yang diisi saat onboarding harus menang atas teks default
+  // template, tapi kalah dari kustomisasi yang sudah disimpan seller di editor.
+  const savedByUser = (key: string) => typeof customizations[key] === 'string' && customizations[key].trim() !== ''
 
   if (storeData) {
-    if (hasField('hero.title') && !merged['hero.title'] && storeData.hero_title) {
+    if (hasField('hero.title') && !savedByUser('hero.title') && storeData.hero_title) {
       merged['hero.title'] = storeData.hero_title
     }
-    if (hasField('hero.subtitle') && !merged['hero.subtitle'] && storeData.hero_subtitle) {
+    if (hasField('hero.subtitle') && !savedByUser('hero.subtitle') && storeData.hero_subtitle) {
       merged['hero.subtitle'] = storeData.hero_subtitle
     }
-    if (hasField('hero.image_url') && !merged['hero.image_url'] && storeData.hero_image_url) {
+    if (hasField('hero.image_url') && !savedByUser('hero.image_url') && storeData.hero_image_url) {
       merged['hero.image_url'] = storeData.hero_image_url
     }
   }

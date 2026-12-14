@@ -13,6 +13,7 @@ import { GlowTemplate } from '@/components/templates/GlowTemplate'
 import { HerbaTemplate } from '@/components/templates/HerbaTemplate'
 import { LuxeTemplate } from '@/components/templates/LuxeTemplate'
 import styles from './page.module.css'
+import { validatePhoneNumber } from '@/lib/auth-validation'
 import { ImageCropperModal } from '@/components/editor/ImageCropperModal'
 import { Store, Layout, Phone, Eye, ArrowRight, ArrowLeft, Check, Loader2, PlusCircle, ExternalLink, CheckCircle, XCircle, Globe, MapPin, Lightbulb } from 'lucide-react'
 
@@ -330,6 +331,9 @@ export default function OnboardingClient({ featureFlags, userEmail }: { featureF
 
   const generateSlug = (s: string) => s.toLowerCase().trim().replace(/[^a-z0-9\s-]/g, '').replace(/\s+/g, '-').replace(/-+/g, '-').replace(/^-+/, '').slice(0, 30)
   const formatNoWA = (s: string) => { const d = s.replace(/\D/g, ''); return d.startsWith('0') ? '62' + d.slice(1) : d.startsWith('62') ? d : '62' + d }
+  const [noWaTouched, setNoWaTouched] = useState(false)
+  const noWaValidation = validatePhoneNumber(formatNoWA(noWa))
+  const noWaError = noWa && (noWaTouched || noWa.length >= 10) ? noWaValidation.message : null
   const storefrontHost = slug ? getStorefrontDisplayHost(slug) : 'nama-toko.webtokoku.com'
 
   useEffect(() => { if (namaToko) setSlug(generateSlug(namaToko)) }, [namaToko])
@@ -609,11 +613,27 @@ export default function OnboardingClient({ featureFlags, userEmail }: { featureF
             </div>
             <div className={styles.formRow}>
               <div>
-                <label className={styles.label}><Phone size={13} />Nomor WhatsApp</label>
+                <label className={styles.label} htmlFor="onboarding-no-wa"><Phone size={13} />Nomor WhatsApp</label>
                 <div className={styles.inputWrapper}>
                   <span className={styles.prefix}>+62</span>
-                  <input className={`${styles.input} ${styles.inputWithPrefix}`} placeholder="81234567890" maxLength={13} value={noWa} onChange={e => setNoWa(e.target.value.replace(/\D/g, '').slice(0, 13))} />
+                  <input
+                    id="onboarding-no-wa"
+                    className={`${styles.input} ${styles.inputWithPrefix}`}
+                    placeholder="81234567890"
+                    inputMode="numeric"
+                    maxLength={16}
+                    value={noWa}
+                    aria-invalid={!!noWaError}
+                    aria-describedby="onboarding-no-wa-hint"
+                    onBlur={() => setNoWaTouched(true)}
+                    onChange={e => setNoWa(e.target.value.replace(/\D/g, '').slice(0, 16))}
+                  />
                 </div>
+                {noWaError ? (
+                  <p id="onboarding-no-wa-hint" className={styles.hint} role="alert" style={{ color: '#dc2626' }}>{noWaError}</p>
+                ) : (
+                  <p id="onboarding-no-wa-hint" className={styles.hint}>Contoh: 81234567890 atau 081234567890 (11-15 digit).</p>
+                )}
               </div>
               <div style={{ flex: 1 }} />
             </div>
@@ -730,6 +750,7 @@ export default function OnboardingClient({ featureFlags, userEmail }: { featureF
                   !slug || 
                   slugStatus !== 'available' || 
                   !noWa ||
+                  !noWaValidation.isValid ||
                   !kategoriUsaha.trim() ||
                   !selectedProvince.name || 
                   !selectedRegency.name ||

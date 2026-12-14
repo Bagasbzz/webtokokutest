@@ -161,6 +161,7 @@ export async function POST(req: NextRequest) {
       store_id,
       revision_number: nextRevNumber,
       snapshot,
+      is_published: true,
       is_auto_save: false
     })
 

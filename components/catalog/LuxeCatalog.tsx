@@ -6,6 +6,7 @@ import { Plus } from 'lucide-react'
 import { PublicProduct } from '@/lib/public-store'
 import { useProductStore } from '@/store/useProductStore'
 import { getHomepageProducts, toCommerceProduct, visibleCategories } from '@/lib/commerce-product'
+import { SoldOutBadge } from '@/components/storefront/SoldOutBadge'
 
 interface LuxeCatalogProps {
   products: PublicProduct[]
@@ -116,6 +117,7 @@ export function LuxeCatalog({ products, accentColor, storeSlug }: LuxeCatalogPro
                 />
                 
                 {product.badge_label && <span className="luxe-badge">{product.badge_label}</span>}
+                <SoldOutBadge product={product} />
                 {hasDiscount && (
                   <span className="luxe-discount-badge">
                     SALE

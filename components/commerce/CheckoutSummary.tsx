@@ -15,7 +15,8 @@ export function CheckoutSummary() {
   
   const isDemoStore = useMemo(() => {
     if (typeof window === 'undefined') return false
-    const isDemoSlug = ['glow', 'dapur', 'butik', 'luxe', 'herba', 'demo', 'default'].includes(store.slug?.toLowerCase())
+    const slug = store.slug?.toLowerCase() || ''
+    const isDemoSlug = slug.startsWith('demo/') || ['glow', 'dapur', 'butik', 'luxe', 'herba', 'demo', 'default'].includes(slug)
     const isEditor = window.location.pathname.includes('/dashboard/editor') || window.location.pathname.includes('/preview')
     return isDemoSlug || isEditor
   }, [store.slug])
@@ -68,6 +69,9 @@ export function CheckoutSummary() {
   )
   const [selectedPaymentId, setSelectedPaymentId] = useState('')
   const selectedPayment = availablePaymentMethods.find(method => method.id === selectedPaymentId) || availablePaymentMethods[0]
+  // Seller belum mengatur metode bayar: pembayaran diurus lewat WhatsApp,
+  // jadi jangan sebut langkah berikutnya sebagai "Pembayaran".
+  const onlyWhatsappPayment = availablePaymentMethods.length === 1 && availablePaymentMethods[0].type === 'manual_whatsapp'
   const needsPaymentProof = selectedPayment && !['pickup', 'cod', 'manual_whatsapp'].includes(selectedPayment.type)
   const [skipAutoShipping, setSkipAutoShipping] = useState(false)
   const hasAutoShipping = Boolean(
@@ -690,8 +694,8 @@ export function CheckoutSummary() {
       >
         {isSubmitting ? <Loader2 size={18} className="animate-spin" /> : <ShoppingBag size={18} />}
         {step === 'cart' && 'Lanjut ke Pengiriman'}
-        {step === 'address' && (autoShippingActive ? 'Cek Ongkir & Lanjut' : 'Lanjut ke Pembayaran')}
-        {step === 'shipping' && 'Pilih Pembayaran'}
+        {step === 'address' && (autoShippingActive ? 'Cek Ongkir & Lanjut' : (onlyWhatsappPayment ? 'Lanjut ke Konfirmasi Pesanan' : 'Lanjut ke Pembayaran'))}
+        {step === 'shipping' && (onlyWhatsappPayment ? 'Lanjut ke Konfirmasi Pesanan' : 'Pilih Pembayaran')}
         {step === 'payment' && 'Kirim Pesanan ke WhatsApp'}
       </button>
     </div>

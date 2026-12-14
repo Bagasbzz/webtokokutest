@@ -8,6 +8,7 @@ import { PublicProduct } from '@/lib/public-store'
 import { useProductStore } from '@/store/useProductStore'
 import { getHomepageProducts, toCommerceProduct, visibleCategories } from '@/lib/commerce-product'
 import { getEditableAttr } from '@/lib/editor-mapping'
+import { SoldOutBadge } from '@/components/storefront/SoldOutBadge'
 
 interface GlowCatalogProps {
   products: PublicProduct[]
@@ -222,6 +223,7 @@ export function GlowCatalog({ products, storeSlug, title, previewMode }: GlowCat
                       {product.badge_label}
                     </div>
                   )}
+                  <SoldOutBadge product={product} />
                 </div>
                 
                 <div className="flex justify-between items-start px-3">

@@ -200,7 +200,7 @@ export default function PengirimanPage() {
                 border: `1px solid ${autoShipping ? '#16a34a' : '#e2e8f0'}`
               }}>
                 <div>
-                  <div style={{ fontWeight: 600, marginBottom: '4px' }}>Ongkir Otomatis (RajaOngkir)</div>
+                  <div id="toggle-auto-shipping-label" style={{ fontWeight: 600, marginBottom: '4px' }}>Ongkir Otomatis (RajaOngkir)</div>
                   <div style={{ fontSize: '14px', color: '#64748b' }}>
                     Hitung ongkir otomatis saat checkout. Jika dimatikan admin, toko memakai konfirmasi WhatsApp.
                   </div>
@@ -219,12 +219,16 @@ export default function PengirimanPage() {
                 <button 
                   type="button"
                   onClick={() => setAutoShipping(!autoShipping)}
+                  role="switch"
+                  aria-checked={autoShipping}
+                  aria-labelledby="toggle-auto-shipping-label"
+                  title={autoShipping ? 'Aktif — klik untuk mematikan' : 'Nonaktif — klik untuk mengaktifkan'}
                   style={{ background: 'none', border: 'none', cursor: 'pointer' }}
                 >
                   {autoShipping ? (
-                    <ToggleRight size={40} color="#16a34a" />
+                    <ToggleRight size={40} color="#16a34a" aria-hidden="true" />
                   ) : (
-                    <ToggleLeft size={40} color="#94a3b8" />
+                    <ToggleLeft size={40} color="#94a3b8" aria-hidden="true" />
                   )}
                 </button>
               </div>
@@ -241,7 +245,7 @@ export default function PengirimanPage() {
                 border: `1px solid ${pickupEnabled ? '#16a34a' : '#e2e8f0'}`
               }}>
                 <div>
-                  <div style={{ fontWeight: 600, marginBottom: '4px' }}>Pickup / Ambil Sendiri</div>
+                  <div id="toggle-pickup-label" style={{ fontWeight: 600, marginBottom: '4px' }}>Pickup / Ambil Sendiri</div>
                   <div style={{ fontSize: '14px', color: '#64748b' }}>
                     Customer bisa ambil pesanan di lokasi toko
                   </div>
@@ -249,12 +253,16 @@ export default function PengirimanPage() {
                 <button 
                   type="button"
                   onClick={() => setPickupEnabled(!pickupEnabled)}
+                  role="switch"
+                  aria-checked={pickupEnabled}
+                  aria-labelledby="toggle-pickup-label"
+                  title={pickupEnabled ? 'Aktif — klik untuk mematikan' : 'Nonaktif — klik untuk mengaktifkan'}
                   style={{ background: 'none', border: 'none', cursor: 'pointer' }}
                 >
                   {pickupEnabled ? (
-                    <ToggleRight size={40} color="#16a34a" />
+                    <ToggleRight size={40} color="#16a34a" aria-hidden="true" />
                   ) : (
-                    <ToggleLeft size={40} color="#94a3b8" />
+                    <ToggleLeft size={40} color="#94a3b8" aria-hidden="true" />
                   )}
                 </button>
               </div>
@@ -271,7 +279,7 @@ export default function PengirimanPage() {
                 border: `1px solid ${codEnabled ? '#16a34a' : '#e2e8f0'}`
               }}>
                 <div>
-                  <div style={{ fontWeight: 600, marginBottom: '4px' }}>Bayar di Tempat (COD)</div>
+                  <div id="toggle-cod-label" style={{ fontWeight: 600, marginBottom: '4px' }}>Bayar di Tempat (COD)</div>
                   <div style={{ fontSize: '14px', color: '#64748b' }}>
                     Terima pembayaran saat pengiriman
                   </div>
@@ -279,12 +287,16 @@ export default function PengirimanPage() {
                 <button 
                   type="button"
                   onClick={() => setCodEnabled(!codEnabled)}
+                  role="switch"
+                  aria-checked={codEnabled}
+                  aria-labelledby="toggle-cod-label"
+                  title={codEnabled ? 'Aktif — klik untuk mematikan' : 'Nonaktif — klik untuk mengaktifkan'}
                   style={{ background: 'none', border: 'none', cursor: 'pointer' }}
                 >
                   {codEnabled ? (
-                    <ToggleRight size={40} color="#16a34a" />
+                    <ToggleRight size={40} color="#16a34a" aria-hidden="true" />
                   ) : (
-                    <ToggleLeft size={40} color="#94a3b8" />
+                    <ToggleLeft size={40} color="#94a3b8" aria-hidden="true" />
                   )}
                 </button>
               </div>
@@ -307,6 +319,7 @@ export default function PengirimanPage() {
                     key={courier.id}
                     type="button"
                     onClick={() => toggleCourier(courier.id)}
+                    aria-pressed={allowedCouriers.includes(courier.id)}
                     style={{
                       padding: '16px',
                       borderRadius: '12px',

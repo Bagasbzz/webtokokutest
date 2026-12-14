@@ -6,6 +6,7 @@ import { Plus } from 'lucide-react'
 import { PublicProduct } from '@/lib/public-store'
 import { useProductStore } from '@/store/useProductStore'
 import { getHomepageProducts, toCommerceProduct, visibleCategories } from '@/lib/commerce-product'
+import { SoldOutBadge } from '@/components/storefront/SoldOutBadge'
 
 interface DapurCatalogProps {
   products: PublicProduct[]
@@ -71,6 +72,7 @@ export function DapurCatalog({ products, accentColor, storeSlug }: DapurCatalogP
             <div className="mc-img">
               {product.show_category !== false && product.kategori && <span className="mc-badge">{product.kategori}</span>}
               {product.badge_label && <span className="mc-label">{product.badge_label}</span>}
+              <SoldOutBadge product={product} />
               <img
                 src={product.foto_url || '/template-previews/dapur-desktop.jpg'}
                 alt={product.nama}

@@ -2,6 +2,7 @@
 import React from 'react'
 import { motion } from 'framer-motion'
 import { getEditableAttr } from '@/lib/editor-mapping'
+import { SAMPLE_REVIEW_LABEL } from '@/lib/sample-reviews'
 
 const premiumEase = [0.32, 0.72, 0, 1] as const
 
@@ -9,6 +10,20 @@ interface ReviewItem {
   text: string
   author: string
   index: number
+  isSample?: boolean
+}
+
+const sampleBadgeStyle: React.CSSProperties = {
+  display: 'inline-block',
+  marginTop: 10,
+  fontSize: 11,
+  fontWeight: 700,
+  letterSpacing: 0,
+  textTransform: 'none',
+  padding: '2px 8px',
+  borderRadius: 999,
+  background: 'rgba(0,0,0,0.06)',
+  color: '#555',
 }
 
 interface GlowReviewProps {
@@ -146,6 +161,7 @@ export function GlowReview({ title, text, author, reviews, previewMode }: GlowRe
           <span {...getEditableAttr(previewMode, 'reviews.title')}>{title}</span>
           <h2 {...getEditableAttr(previewMode, `reviews.item${items[0].index}_text`)}>{items[0].text}</h2>
           <p {...getEditableAttr(previewMode, `reviews.item${items[0].index}_name`)}>{items[0].author}</p>
+          {items[0].isSample && <div><em style={sampleBadgeStyle}>{SAMPLE_REVIEW_LABEL}</em></div>}
         </motion.div>
       </section>
     )
@@ -169,6 +185,7 @@ export function GlowReview({ title, text, author, reviews, previewMode }: GlowRe
               <div className="glow-stars">★★★★★</div>
               <p className="glow-card-text" {...getEditableAttr(previewMode, `reviews.item${item.index}_text`)}>{item.text}</p>
               <h4 className="glow-card-author" {...getEditableAttr(previewMode, `reviews.item${item.index}_name`)}>{item.author}</h4>
+              {item.isSample && <em style={sampleBadgeStyle}>{SAMPLE_REVIEW_LABEL}</em>}
             </motion.div>
           ))}
         </div>

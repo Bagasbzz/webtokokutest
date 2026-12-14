@@ -8,6 +8,7 @@ import { GlowReview } from '@/components/sections/glow/GlowReview'
 import { getNavItems } from '@/lib/navigation'
 import { TemplateExtraSections } from '@/components/templates/shared/TemplateExtraSections'
 import { sanitizeColorValue, sanitizeCssUrlForInlineBackground, sanitizeFontValue, sanitizeUrl } from '@/lib/customization-security'
+import { canShowSampleReviews, isSampleReview } from '@/lib/sample-reviews'
 
 function hexToRgb(hex: string): string {
   const cleanHex = hex.replace('#', '')
@@ -67,14 +68,18 @@ export function GlowTemplate({ store, products, customizations, previewMode, cat
   const reviewsTitle = customizations?.['reviews.title'] || 'Catatan pelanggan'
   const instagramUrl = sanitizeUrl(customizations?.['social.instagram_url'] || '')
   
-  const reviewsList = []
+  const reviewsList: { text: string; author: string; index: number; isSample: boolean }[] = []
+  const isDemoStore = Boolean(store.slug?.startsWith('demo/'))
+  const showSampleReviews = canShowSampleReviews(store.slug, previewMode)
   for (let i = 1; i <= 6; i++) {
     const textKey = `reviews.item${i}_text`
     const nameKey = `reviews.item${i}_name`
     const text = customizations?.[textKey] || (i === 1 ? 'Teksturnya ringan, gampang dipakai pagi, dan kulitku keliatan lebih tenang.' : '')
     const name = customizations?.[nameKey] || (i === 1 ? 'Rani, Bandung' : '')
-    if (text) {
-      reviewsList.push({ text, author: name, index: i })
+    const isSample = isDemoStore || isSampleReview(text)
+    // Ulasan contoh bawaan template tidak ditampilkan di toko aktif.
+    if (text && (showSampleReviews || !isSample)) {
+      reviewsList.push({ text, author: name, index: i, isSample })
     }
   }
   
@@ -276,7 +281,7 @@ export function GlowTemplate({ store, products, customizations, previewMode, cat
         </section>
       )}
 
-      {reviewsVisible && (
+      {reviewsVisible && reviewsList.length > 0 && (
         <div {...getSectionAttr(previewMode, 'reviews')}>
           <GlowReview 
             title={reviewsTitle}

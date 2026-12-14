@@ -5,6 +5,15 @@ function asArray<T>(value: unknown): T[] {
   return Array.isArray(value) ? (value as T[]) : []
 }
 
+/** Produk dianggap habis kalau stok utama 0 dan tidak ada pilihan varian yang masih punya stok. */
+export function isProductSoldOut(product: Pick<PublicProduct, 'stok' | 'option_groups'>): boolean {
+  if (typeof product.stok !== 'number' || product.stok > 0) return false
+  const variantHasStock = asArray<any>(product.option_groups).some((group) =>
+    asArray<any>(group?.values).some((value) => typeof value?.stock === 'number' && value.stock > 0),
+  )
+  return !variantHasStock
+}
+
 export function toCommerceProduct(product: PublicProduct): CommerceProduct {
   const galleryImages = (product.product_images || [])
     .sort((a, b) => (a.urutan || 0) - (b.urutan || 0))

@@ -4,7 +4,7 @@ import React, { useMemo, useState } from 'react'
 import Image from 'next/image'
 import Link from 'next/link'
 import type { PublicProduct, PublicStore } from '@/lib/public-store'
-import { toCommerceProduct, visibleCategories } from '@/lib/commerce-product'
+import { isProductSoldOut, toCommerceProduct, visibleCategories } from '@/lib/commerce-product'
 import { useProductStore } from '@/store/useProductStore'
 import { sanitizeColorValue, sanitizeFontValue } from '@/lib/customization-security'
 
@@ -146,7 +146,7 @@ export function ProductsIndexClient({ store, products }: { store: PublicStore; p
         </nav>
       </header>
 
-      {(store.slug === 'demo' || store.slug === 'inidemo') && (
+      {(store.slug === 'demo' || store.slug === 'inidemo' || store.slug?.startsWith('demo/')) && (
         <div className="mx-auto w-[min(1180px,calc(100%-32px))] pt-6">
           <div className="flex items-center gap-2 rounded-xl border border-amber-200 bg-amber-50 px-4 py-3">
             <span className="text-amber-500">&#9888;&#65039;</span>
@@ -225,6 +225,11 @@ export function ProductsIndexClient({ store, products }: { store: PublicStore; p
                 {product.badge_label && (
                   <span className={`absolute left-3 top-3 px-3 py-1 text-[10px] font-extrabold uppercase tracking-[.12em] shadow-sm ${badgeClass}`} style={badgeStyle}>
                     {product.badge_label}
+                  </span>
+                )}
+                {isProductSoldOut(product) && (
+                  <span className="absolute right-3 top-3 rounded-full bg-black/80 px-3 py-1 text-[10px] font-extrabold uppercase tracking-[.1em] text-white shadow-sm">
+                    Stok Habis
                   </span>
                 )}
               </div>

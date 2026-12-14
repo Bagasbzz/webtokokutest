@@ -7,6 +7,7 @@ import { motion } from 'framer-motion'
 import { PublicProduct } from '@/lib/public-store'
 import { useProductStore } from '@/store/useProductStore'
 import { getHomepageProducts, toCommerceProduct, visibleCategories } from '@/lib/commerce-product'
+import { SoldOutBadge } from '@/components/storefront/SoldOutBadge'
 
 interface BazzCatalogProps {
   products: PublicProduct[]
@@ -76,6 +77,7 @@ export function BazzCatalog({ products, storeSlug }: BazzCatalogProps) {
                   />
                   {product.badge_label && <span className="bazz-product-badge">{product.badge_label}</span>}
                   {hasDiscount && <span className="bazz-discount-badge">PROMO</span>}
+                  <SoldOutBadge product={product} />
                 </div>
                 <div className="bazz-product-info">
                   {product.show_category !== false && product.kategori && (

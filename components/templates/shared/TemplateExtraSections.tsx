@@ -5,6 +5,7 @@ import type { PublicStore, PublicProduct } from '@/lib/public-store'
 import { getEditableAttr, getSectionAttr } from '@/lib/editor-mapping'
 import Image from 'next/image'
 import { sanitizeColorValue, sanitizeUrl } from '@/lib/customization-security'
+import { canShowSampleReviews, isSampleReview, SAMPLE_REVIEW_LABEL } from '@/lib/sample-reviews'
 
 type TemplateTone = 'butik' | 'dapur' | 'glow' | 'luxe' | 'herba'
 
@@ -155,6 +156,8 @@ export function TemplateExtraSections({
   }
   const promoVisible = visible(customizations, 'promo_banner.visible', true)
   const reviewsVisible = visible(customizations, 'reviews.visible', true)
+  const isDemoStore = Boolean(store.slug?.startsWith('demo/'))
+  const showSamples = canShowSampleReviews(store.slug, previewMode)
   const galleryVisible = visible(customizations, 'gallery.visible', true)
   const docsVisible = visible(customizations, 'docs.visible', true)
   const locationVisible = visible(customizations, 'location.visible', true)
@@ -184,6 +187,7 @@ export function TemplateExtraSections({
 
   const reviews = [1, 2, 3, 4, 5, 6]
     .map((index) => ({
+      slot: index,
       name: pick(customizations, `reviews.item${index}_name`, index <= 3 ? ['Nadia', 'Bagas', 'Sari'][index - 1] : ''),
       text: pick(customizations, `reviews.item${index}_text`, index <= 3 ? [
         'Adminnya responsif, pilihan produknya jelas, dan proses order gampang.',
@@ -192,6 +196,10 @@ export function TemplateExtraSections({
       ][index - 1] : ''),
     }))
     .filter((item) => item.name || item.text)
+    .map((item) => ({ ...item, isSample: isDemoStore || isSampleReview(item.text) }))
+    // Di toko aktif, ulasan contoh bawaan template disembunyikan supaya tidak
+    // terlihat seperti ulasan pelanggan asli.
+    .filter((item) => showSamples || !item.isSample)
 
   const galleryItems = [1, 2, 3].map((index) => {
     const toneDefaults = neutralImagery ? NEUTRAL_IMAGES : (DEFAULT_GALLERY_IMAGES[tone] || DEFAULT_GALLERY_IMAGES['butik'])
@@ -268,11 +276,16 @@ export function TemplateExtraSections({
           <div className="wtk-review-grid">
             {reviews.map((review, index) => (
               <article className="wtk-review-card" key={index}>
-                <p {...getEditableAttr(previewMode, `reviews.item${index + 1}_text`)}>{review.text}</p>
+                <p {...getEditableAttr(previewMode, `reviews.item${review.slot}_text`)}>{review.text}</p>
                 <div className="wtk-review-meta">
                   <div className="wtk-review-stars">5/5</div>
-                  <strong {...getEditableAttr(previewMode, `reviews.item${index + 1}_name`)}>{review.name}</strong>
+                  <strong {...getEditableAttr(previewMode, `reviews.item${review.slot}_name`)}>{review.name}</strong>
                 </div>
+                {review.isSample && (
+                  <span style={{ display: 'inline-block', marginTop: 8, fontSize: 11, fontWeight: 700, padding: '2px 8px', borderRadius: 999, background: 'rgba(0,0,0,0.06)', color: '#555' }}>
+                    {SAMPLE_REVIEW_LABEL}
+                  </span>
+                )}
               </article>
             ))}
           </div>

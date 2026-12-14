@@ -72,7 +72,7 @@ export function validatePhoneNumber(raw: string): { isValid: boolean; message: s
 
   // "08" + 9..13 digit berikutnya => total 11-15 digit lokal
   if (local.length < 11 || local.length > 15) {
-    return { isValid: false, message: 'Nomor WhatsApp tidak valid. Gunakan 10-14 digit setelah 08' };
+    return { isValid: false, message: 'Nomor WhatsApp harus 11-15 digit, contoh 081234567890' };
   }
 
   return { isValid: true, message: null };

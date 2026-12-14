@@ -80,7 +80,7 @@ export default function AlamatPage() {
                 .filter(Boolean)
                 .join(', ')
               setSearchQuery(locationLabel)
-              autoMatchLocation(locationLabel, address.district_name, address.village_name)
+              autoMatchLocation(locationLabel, address.district_name, address.village_name, address.postal_code || '')
             }
           }
         }
@@ -93,41 +93,52 @@ export default function AlamatPage() {
     fetchData()
   }, [])
 
-  const autoMatchLocation = async (query: string, districtName?: string, villageName?: string) => {
+  const autoMatchLocation = async (query: string, districtName?: string, villageName?: string, postalFromOnboarding?: string) => {
     if (!query || query.length < 3) return
     setIsSearching(true)
     try {
-      const res = await fetch(`/api/shipping/search?q=${encodeURIComponent(query)}`)
-      const data = await res.json()
-      if (!data?.data && !data?.results) return
+      const fetchResults = async (q: string): Promise<LocationResult[]> => {
+        const res = await fetch(`/api/shipping/search?q=${encodeURIComponent(q)}`)
+        const data = await res.json()
+        const items = data?.data || data?.results || []
+        return items.map((r: any) => ({
+          id: r.code || r.subdistrict_id || r.id,
+          name: r.name || r.subdistrict_name,
+          type: 'subdistrict',
+          full_name: r.label || r.full_name || `${r.name || r.subdistrict_name}, ${r.district || r.district_name}, ${r.city || r.city_name}, ${r.province || r.province_name}`,
+          zip: r.zip_code ? String(r.zip_code) : undefined
+        }))
+      }
 
-      const items = data.data || data.results || []
-      const results: LocationResult[] = items.map((r: any) => ({
-        id: r.code || r.subdistrict_id || r.id,
-        name: r.name || r.subdistrict_name,
-        type: 'subdistrict',
-        full_name: r.label || r.full_name || `${r.name || r.subdistrict_name}, ${r.district || r.district_name}, ${r.city || r.city_name}, ${r.province || r.province_name}`,
-        zip: r.zip_code ? String(r.zip_code) : undefined
-      }))
+      let results = await fetchResults(query)
+      // Nama kelurahan bisa ditulis beda ("Kebunbunga" vs "Kebun Bunga"),
+      // jadi kalau kosong coba cari per kecamatan lalu filter sendiri.
+      if (results.length === 0 && districtName && districtName.length >= 3) {
+        results = await fetchResults(districtName)
+      }
 
       if (results.length === 0) {
         setAutoMatchNotice('Lokasi dari pendaftaran belum ketemu otomatis. Silakan cari ulang di bawah untuk kalkulasi ongkir otomatis.')
         return
       }
 
-      const has = (r: LocationResult, part?: string) => !!part && r.full_name.toLowerCase().includes(part.toLowerCase())
-      // Prefer the same village + district; the first result in the district
-      // can be a different village with a different postal code.
-      const exactMatch = districtName
-        ? (results.find(r => has(r, districtName) && has(r, villageName)) || results.find(r => has(r, districtName)))
-        : null
+      // Bandingkan tanpa spasi/tanda baca: "Kebunbunga" == "KEBUN BUNGA".
+      const norm = (s?: string) => (s || '').toLowerCase().replace(/^(kel(urahan)?|desa|kec(amatan)?)\.?\s+/, '').replace(/[^a-z0-9]/g, '')
+      const sameVillage = (r: LocationResult) => !!villageName && norm(r.name) === norm(villageName)
+      const inDistrict = (r: LocationResult) => !districtName || norm(r.full_name).includes(norm(districtName))
+      // Hanya pilih otomatis kalau kelurahan DAN kecamatan sama persis. Kalau ragu,
+      // jangan tebak (dulu bisa nyasar ke kelurahan lain di kecamatan yang sama).
+      const candidates = results.filter(r => sameVillage(r) && inDistrict(r))
 
-      if (exactMatch) {
-        handleSelectLocation(exactMatch)
-        setAutoMatchNotice('Lokasi dicocokkan otomatis dari data pendaftaran. Cek kembali sebelum disimpan.')
+      if (candidates.length === 1) {
+        const match = candidates[0]
+        const keptPostal = postalFromOnboarding
+        handleSelectLocation(match)
+        if (keptPostal) setPostalCode(keptPostal)
+        setAutoMatchNotice('Lokasi dicocokkan otomatis dari kelurahan yang kamu pilih saat pendaftaran. Cek kembali sebelum disimpan.')
       } else {
-        setSearchResults(results)
-        setAutoMatchNotice('Pilih lokasi yang sesuai di bawah ini supaya ongkir bisa dihitung otomatis.')
+        setSearchResults(candidates.length > 1 ? candidates : results)
+        setAutoMatchNotice(`Kami belum yakin lokasi mana yang cocok untuk kelurahan ${villageName || 'kamu'}. Pilih ulang lokasi yang benar di bawah ini supaya ongkir dihitung dari alamat yang tepat.`)
       }
     } catch (err) {
       console.error('Auto-match location error:', err)
