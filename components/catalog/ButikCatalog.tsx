@@ -6,6 +6,7 @@ import Link from 'next/link'
 import { PublicProduct } from '@/lib/public-store'
 import { useProductStore } from '@/store/useProductStore'
 import { getHomepageProducts, toCommerceProduct, visibleCategories } from '@/lib/commerce-product'
+import { SoldOutBadge } from '@/components/storefront/SoldOutBadge'
 
 interface ButikCatalogProps {
   products: PublicProduct[]
@@ -111,6 +112,7 @@ export function ButikCatalog({ products, storeSlug, accentColor = '#C5A059' }: B
                     {product.kategori}
                   </span>
                 )}
+                <SoldOutBadge product={product} />
               </div>
 
               <h3 className="font-heading text-xs md:text-sm lg:text-base font-light tracking-wider text-white/95 group-hover:text-[var(--color-primary,#C5A059)] transition-colors duration-300 line-clamp-2 min-h-[2.4em] leading-snug">
