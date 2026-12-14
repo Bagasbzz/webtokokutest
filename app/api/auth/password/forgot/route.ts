@@ -4,6 +4,7 @@ import { checkRateLimit, rateLimitResponse } from '@/lib/rate-limit'
 import { validateEmail } from '@/lib/auth-validation'
 import { isMailerConfigured } from '@/lib/mailer'
 import { findUserByEmail, issueOtp } from '@/lib/email-otp'
+import { absoluteUrl } from '@/lib/request-url'
 
 /**
  * Lupa password: kirim kode OTP ke email. Jawabannya selalu sama, terdaftar atau tidak,
@@ -25,7 +26,7 @@ export async function POST(request: Request) {
 
   // SMTP belum diisi: pakai link reset bawaan Supabase seperti sebelumnya.
   if (!isMailerConfigured()) {
-    const origin = new URL(request.url).origin
+    const origin = absoluteUrl(request, '/').origin
     await createClient()
       .auth.resetPasswordForEmail(email, { redirectTo: `${origin}/auth/update-password` })
       .catch(() => null)

@@ -1,6 +1,7 @@
 import { NextResponse } from 'next/server'
 import { cookies } from 'next/headers'
 import { createClient } from '@/lib/supabase/server'
+import { absoluteUrl } from '@/lib/request-url'
 
 /**
  * Keluar dan bersihkan SEMUA cookie sesi Supabase (termasuk potongan .0/.1 yang tertinggal),
@@ -13,7 +14,7 @@ export async function GET(request: Request) {
     // tetap lanjut bersihkan cookie
   }
 
-  const response = NextResponse.redirect(new URL('/auth/login', request.url))
+  const response = NextResponse.redirect(absoluteUrl(request, '/auth/login'))
   for (const cookie of cookies().getAll()) {
     if (cookie.name.startsWith('sb-')) {
       response.cookies.set({ name: cookie.name, value: '', path: '/', maxAge: 0 })

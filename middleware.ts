@@ -9,6 +9,7 @@ import {
   normalizeHost,
   PRIMARY_DOMAIN,
 } from '@/lib/domains'
+import { absoluteUrl } from '@/lib/request-url'
 
 export async function middleware(request: NextRequest) {
   const host = normalizeHost(request.headers.get('host'))
@@ -140,7 +141,7 @@ export async function middleware(request: NextRequest) {
           .single()
 
         if (flag?.enabled_globally) {
-          return NextResponse.redirect(new URL('/maintenance', request.url))
+          return NextResponse.redirect(absoluteUrl(request, '/maintenance'))
         }
       } catch (err) {
         console.error('[Middleware] Error fetching maintenance mode:', err)
@@ -155,7 +156,7 @@ export async function middleware(request: NextRequest) {
       const needsEmailVerification = user?.app_metadata?.wt_email_verified === false
       const isGatedPath = ['/dashboard', '/onboarding'].some(p => pathname === p || pathname.startsWith(p + '/'))
       if (needsEmailVerification && isGatedPath) {
-        const redirect = NextResponse.redirect(new URL('/auth/verify-email', request.url))
+        const redirect = NextResponse.redirect(absoluteUrl(request, '/auth/verify-email'))
         response.cookies.getAll().forEach(cookie => redirect.cookies.set(cookie))
         return redirect
       }
