@@ -65,7 +65,7 @@ export function GoogleSignInButton({ text = 'continue_with', onError }: Props) {
           onError?.(null);
           try {
             const supabase = createClient();
-            const { error } = await supabase.auth.signInWithIdToken({
+            const { data, error } = await supabase.auth.signInWithIdToken({
               provider: 'google',
               token: response.credential,
               nonce: rawNonce,
@@ -75,7 +75,11 @@ export function GoogleSignInButton({ text = 'continue_with', onError }: Props) {
               onError?.('Gagal masuk dengan Google. Coba lagi atau pakai email dan password.');
               return;
             }
-            const res = await fetch('/api/auth/google/complete', { method: 'POST' });
+            const accessToken = data?.session?.access_token;
+            const res = await fetch('/api/auth/google/complete', {
+              method: 'POST',
+              headers: accessToken ? { Authorization: `Bearer ${accessToken}` } : undefined,
+            });
             const json = await res.json().catch(() => ({}));
             router.push(json?.has_store ? '/dashboard' : '/onboarding');
             router.refresh();

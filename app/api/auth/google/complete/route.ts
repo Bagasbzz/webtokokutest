@@ -7,12 +7,17 @@ import { sanitizePlainText } from '@/lib/customization-security'
  * Dipanggil setelah login Google: pastikan profil seller ada, lalu beri tahu
  * apakah user sudah punya toko (untuk arah redirect).
  */
-export async function POST() {
-  const supabase = createClient()
-  const { data: { user } } = await supabase.auth.getUser()
-  if (!user) return NextResponse.json({ error: 'Unauthorized' }, { status: 401 })
-
+export async function POST(request: Request) {
   const admin = createAdminClient()
+
+  // Cookie sesi kadang belum terbaca tepat setelah login di browser, jadi token akses
+  // dari hasil signInWithIdToken juga diterima lewat header Authorization.
+  let user = (await createClient().auth.getUser()).data.user
+  if (!user) {
+    const bearer = request.headers.get('authorization')?.replace(/^Bearer\s+/i, '')
+    if (bearer) user = (await admin.auth.getUser(bearer)).data.user
+  }
+  if (!user) return NextResponse.json({ error: 'Unauthorized' }, { status: 401 })
   const { data: seller } = await admin
     .from('sellers')
     .select('id')
