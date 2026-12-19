@@ -14,7 +14,7 @@
  *   toast.warning('Stok hampir habis.')
  */
 
-import { useState, useCallback } from 'react'
+import { useState, useCallback, useMemo } from 'react'
 
 export type ToastType = 'success' | 'error' | 'info' | 'warning'
 
@@ -45,13 +45,15 @@ export function useToast() {
     setToasts(prev => prev.filter(t => t.id !== id))
   }, [])
 
-  // Shorthand helpers agar penggunaan lebih ringkas
-  const toast = {
+  // Shorthand helpers agar penggunaan lebih ringkas.
+  // Di-memo supaya identitasnya stabil: komponen memakai `toast` sebagai dependency
+  // useEffect, dan objek baru tiap render membuat efek itu jalan terus (loop memuat).
+  const toast = useMemo(() => ({
     success: (msg: string, duration?: number) => show(msg, 'success', duration),
     error:   (msg: string, duration?: number) => show(msg, 'error',   duration ?? 6000),
     info:    (msg: string, duration?: number) => show(msg, 'info',    duration),
     warning: (msg: string, duration?: number) => show(msg, 'warning', duration),
-  }
+  }), [show])
 
   return { toasts, toast, dismiss }
 }

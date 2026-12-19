@@ -298,20 +298,24 @@ export default function Admin694Client({ initialData }: Admin694ClientProps) {
       return
     }
 
+    // Abaikan hasil lama kalau admin sudah pindah ke seller lain sebelum respons datang.
+    let cancelled = false
     const fetchDetail = async () => {
       setLoadingDetail(true)
       try {
         const detail = await getSellerDetails(selectedUserId)
-        setUserDetail(detail)
+        if (!cancelled) setUserDetail(detail)
       } catch (err) {
+        if (cancelled) return
         console.error('Failed to load seller details:', err)
         toast.error('Gagal memuat detail data seller. Silakan coba lagi.')
       } finally {
-        setLoadingDetail(false)
+        if (!cancelled) setLoadingDetail(false)
       }
     }
 
     fetchDetail()
+    return () => { cancelled = true }
   }, [selectedUserId, toast])
 
   // Handlers
